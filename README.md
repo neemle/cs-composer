@@ -12,6 +12,7 @@
 [![License: MIT](https://img.shields.io/github/license/neemle/cs-composer)](https://github.com/neemle/cs-composer/blob/main/LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/neemle/cs-composer?style=flat&logo=github)](https://github.com/neemle/cs-composer/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/neemle/cs-composer)](https://github.com/neemle/cs-composer/commits/main)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ratushnyi-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/ratushnyi)
 
 Compose, parse and edit C# source code as an immutable tree, from .NET 10.
 
@@ -72,6 +73,12 @@ Full user documentation is in [docs](https://github.com/neemle/cs-composer/tree/
 ## Contributing
 
 See [CONTRIBUTING.md](https://github.com/neemle/cs-composer/blob/main/CONTRIBUTING.md) to build the library and run the tests.
+
+## Support
+
+If Composer saves you time, you can support its development:
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ratushnyi-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/ratushnyi)
 
 ## License
 
