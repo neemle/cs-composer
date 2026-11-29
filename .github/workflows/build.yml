@@ -33,18 +33,27 @@ jobs:
             10.0.x
             11.0.x
 
-      - name: Validate release tag and source
-        if: github.event_name == 'release'
+      - name: Resolve package version
+        # The package version comes from the release tag (v1.2.3 or v1.2.3-beta.1 gives 1.2.3 or 1.2.3-beta.1); the
+        # project file holds only a 0.0.0-dev placeholder. Other runs build 0.0.0-ci.<run number>, which is never
+        # published. A release must tag a commit contained in main.
         env:
+          EVENT_NAME: ${{ github.event_name }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         shell: bash
         run: |
-          version=$(dotnet msbuild src/Neemle.CSharpComposer/Neemle.CSharpComposer.csproj -nologo -getProperty:Version)
-          if [ "$RELEASE_TAG" != "v$version" ]; then
-            printf 'Release tag must equal v%s.\n' "$version" >&2
-            exit 1
+          if [ "$EVENT_NAME" = release ]; then
+            if ! [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+              printf 'Release tag %s must be v<major>.<minor>.<patch>, optionally with a -prerelease suffix.\n' "$RELEASE_TAG" >&2
+              exit 1
+            fi
+            git merge-base --is-ancestor HEAD origin/main
+            version="${RELEASE_TAG#v}"
+          else
+            version="0.0.0-ci.$GITHUB_RUN_NUMBER"
           fi
-          git merge-base --is-ancestor HEAD origin/main
+          printf 'Package version: %s\n' "$version"
+          printf 'PACKAGE_VERSION=%s\n' "$version" >> "$GITHUB_ENV"
 
       - name: Prepare output directories
         run: mkdir -p .dev-temp/packages "${{ runner.temp }}/composer-results/unit" "${{ runner.temp }}/composer-results/integration" "${{ runner.temp }}/composer-results/corpus" "${{ runner.temp }}/composer-corpus" "${{ runner.temp }}/composer-packages"
@@ -63,7 +72,7 @@ jobs:
 
       - name: Build Release solution
         id: build
-        run: dotnet build Neemle.CSharpComposer.slnx -c Release --no-restore
+        run: dotnet build Neemle.CSharpComposer.slnx -c Release --no-restore -p:Version="$PACKAGE_VERSION"
 
       - name: Run unit tests with coverage
         run: >-
@@ -127,7 +136,7 @@ jobs:
       - name: Pack local NuGet artifact
         run: >-
           dotnet pack src/Neemle.CSharpComposer/Neemle.CSharpComposer.csproj
-          -c Release --no-build --no-restore -o "${{ runner.temp }}/composer-packages"
+          -c Release --no-build --no-restore -p:Version="$PACKAGE_VERSION" -o "${{ runner.temp }}/composer-packages"
 
       - name: Upload test and coverage reports
         if: always()
