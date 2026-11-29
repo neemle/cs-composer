@@ -121,6 +121,9 @@ jobs:
           path: ${{ runner.temp }}/composer-corpus/
           if-no-files-found: warn
 
+      - name: Render package icon
+        run: dotnet msbuild src/Neemle.CSharpComposer/Neemle.CSharpComposer.csproj -nologo -t:RenderPackageIcon
+
       - name: Pack local NuGet artifact
         run: >-
           dotnet pack src/Neemle.CSharpComposer/Neemle.CSharpComposer.csproj

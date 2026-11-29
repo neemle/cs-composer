@@ -4,7 +4,7 @@ using static Neemle.CSharpComposer.Tests.Scenarios.Build;
 
 namespace Neemle.CSharpComposer.Tests.Scenarios;
 
-// GENE-27: regressions for the README "Known limitations". Phase 1 (D3, D5, D7, D8, D9, D10, D13) rows reproduced their
+// GENE-27: regressions for the "Known limitations" (docs/known-limitations.md). Phase 1 (D3, D5, D7, D8, D9, D10, D13) rows reproduced their
 // defect on 44606b7, phase 2 (D1, D2, D4, D6) rows on d605cb6, phase 3 rows on 194c591 and phase 4 (gene27.p4.*) rows
 // on af570e4; the expected outcome is the fixed behaviour. Guard and coverage rows are green on their base too.
 public static class KnownLimitationScenarios

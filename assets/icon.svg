@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">CSharpComposer — composed syntax tree</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#5830B4"/>
+      <stop offset="1" stop-color="#2D155D"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="110" fill="url(#tile)"/>
+  <rect x="17.5" y="17.5" width="477" height="477" rx="108.5" fill="none" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="3"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M155 113 H146 Q116 113 116 145 V205 Q116 256 83 256 Q116 256 116 307 V367 Q116 399 146 399 H155"/>
+    <path d="M357 113 H366 Q396 113 396 145 V205 Q396 256 429 256 Q396 256 396 307 V367 Q396 399 366 399 H357"/>
+  </g>
+  <path d="M256 190 V254 M202 310 V272 Q202 254 220 254 H292 Q310 254 310 272 V310" fill="none" stroke="#BDA8FA" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="221" y="125" width="70" height="70" rx="19" fill="#FFFFFF"/>
+  <rect x="172" y="303" width="60" height="60" rx="15" fill="#D3C4FF"/>
+  <rect x="280" y="303" width="60" height="60" rx="15" fill="#D3C4FF"/>
+</svg>
