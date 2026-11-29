@@ -7,7 +7,7 @@
 [![Build and test](https://github.com/neemle/cs-composer/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/neemle/cs-composer/actions/workflows/build.yml)
 [![NuGet](https://img.shields.io/nuget/v/Neemle.CSharpComposer?logo=nuget)](https://www.nuget.org/packages/Neemle.CSharpComposer)
 [![NuGet downloads](https://img.shields.io/nuget/dt/Neemle.CSharpComposer?logo=nuget&label=downloads)](https://www.nuget.org/packages/Neemle.CSharpComposer)
-[![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/neemle/cs-composer/blob/main/CONTRIBUTING.md#continuous-integration)
+[![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/neemle/cs-composer/blob/main/docs/contributing/coverage-gate.md)
 [![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 [![License: MIT](https://img.shields.io/github/license/neemle/cs-composer)](https://github.com/neemle/cs-composer/blob/main/LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/neemle/cs-composer?style=flat&logo=github)](https://github.com/neemle/cs-composer/stargazers)
@@ -72,7 +72,7 @@ Full user documentation is in [docs](https://github.com/neemle/cs-composer/tree/
 
 ## Contributing
 
-See [CONTRIBUTING.md](https://github.com/neemle/cs-composer/blob/main/CONTRIBUTING.md) to build the library and run the tests.
+Want to fix or improve something? See the [contributing guide](https://github.com/neemle/cs-composer/blob/main/docs/contributing/README.md).
 
 ## Support
 

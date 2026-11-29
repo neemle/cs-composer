@@ -27,4 +27,6 @@ New to the library? Start with [Create, parse and edit documents](documents.md).
 - [Syntax audit regressions](syntax-gaps.md)
 - [Syntax coverage matrix](syntax-coverage.json) (250 grammar forms)
 
-Building the library, running the tests and CI are covered in [CONTRIBUTING.md](../CONTRIBUTING.md).
+## Contributing
+
+- [Contributing](contributing/README.md): how to build, test and improve Composer, and how releases work.
