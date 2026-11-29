@@ -2,6 +2,14 @@
 
 # Changelog
 
+## 0.7.1
+
+No library changes: the code is the same as 0.7.0.
+
+- The package has an icon.
+- The package README is a short overview; the full documentation is in [docs](README.md).
+- Package release notes link to this changelog.
+
 ## 0.7.0
 
 0.7.0 changes rendered output and some public behaviour. Code that compared rendered text with its source, or that
