@@ -16,6 +16,7 @@
     <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <IncludeSymbols>false</IncludeSymbols>
     <IncludeSource>false</IncludeSource>
@@ -25,4 +26,26 @@
     <None Include="../../README.md" Pack="true" PackagePath="/" />
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
   </ItemGroup>
+  <!-- NuGet accepts only PNG or JPEG icons, so packing renders the package icon from assets/icon.svg with
+       rsvg-convert inside the official Alpine image. Docker is the only requirement; no local install is needed.
+       The SVG goes in on stdin and the PNG comes out on stdout, so nothing is mounted and no file is owned by root. -->
+  <PropertyGroup>
+    <PackageIconSvg>$(MSBuildThisFileDirectory)../../assets/icon.svg</PackageIconSvg>
+    <PackageIconPng>$(BaseIntermediateOutputPath)icon/icon.png</PackageIconPng>
+    <PackageIconImage>alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f</PackageIconImage>
+  </PropertyGroup>
+  <Target Name="RenderPackageIcon" BeforeTargets="_GetPackageFiles" Inputs="$(PackageIconSvg)" Outputs="$(PackageIconPng)">
+    <Exec Command="docker version --format &quot;{{.Server.Version}}&quot;" StandardOutputImportance="low" StandardErrorImportance="low" IgnoreExitCode="true">
+      <Output TaskParameter="ExitCode" PropertyName="DockerExitCode" />
+    </Exec>
+    <Error Condition="'$(DockerExitCode)' != '0'" Text="Packing renders the package icon from assets/icon.svg in Docker, but Docker is not available. Install Docker and start it, then pack again." />
+    <MakeDir Directories="$([System.IO.Path]::GetDirectoryName('$(PackageIconPng)'))" />
+    <Exec Command="docker run --rm -i $(PackageIconImage) sh -c &quot;apk add --no-cache -q rsvg-convert &gt;&amp;2 &amp;&amp; rsvg-convert -w 128 -h 128&quot; &lt; &quot;$(PackageIconSvg)&quot; &gt; &quot;$(PackageIconPng).tmp&quot;" />
+    <Move SourceFiles="$(PackageIconPng).tmp" DestinationFiles="$(PackageIconPng)" />
+  </Target>
+  <Target Name="AddPackageIcon" BeforeTargets="_GetPackageFiles" DependsOnTargets="RenderPackageIcon">
+    <ItemGroup>
+      <None Include="$(PackageIconPng)" Pack="true" PackagePath="/" />
+    </ItemGroup>
+  </Target>
 </Project>
