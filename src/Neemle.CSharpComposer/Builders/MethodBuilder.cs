@@ -20,6 +20,8 @@ public sealed class MethodBuilder<TParent> : MemberBuilder<MethodBuilder<TParent
 
     CsBody? body;
 
+    CsType? explicitInterface;
+
     internal override void CheckFeatures() { _ = Build(); }
 
     internal MethodBuilder(TParent parent, Action<CsMethod> add, CsType type, string name)
@@ -53,6 +55,13 @@ public sealed class MethodBuilder<TParent> : MemberBuilder<MethodBuilder<TParent
         return this;
     }
 
+    public MethodBuilder<TParent> ExplicitInterface(CsType interfaceType)
+    {
+        explicitInterface = interfaceType;
+        CheckKnownFeatures();
+        return this;
+    }
+
     public MethodBuilder<TParent> Body(CsBody value)
     {
         body = value;
@@ -74,7 +83,8 @@ public sealed class MethodBuilder<TParent> : MemberBuilder<MethodBuilder<TParent
         Attributes = FrozenAttributes,
         Parameters = new Values<CsParameter>(parameters),
         TypeParameters = new Values<TypeParameter>(generics),
-        Body = body
+        Body = body,
+        ExplicitInterface = explicitInterface
     });
 
     public TParent End()

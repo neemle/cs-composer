@@ -21,6 +21,50 @@ Raw type/expression/statement/body/member escapes preserve caller syntax without
 Explicit `raw.Parse(new ParseContext(ParseKind.Expression))` attempts typed conversion; failed conversion preserves
 the original Raw node. Ordinary rendering never executes Raw or implicitly converts it into a structured tree.
 
+## Expression factories
+
+| C# | Factory |
+|---|---|
+| `new T(a, b)` | `Cs.New(type, a, b)` |
+| `new T[n]`, `new T[n, m]` | `Cs.NewArray(elementType, n)`, `Cs.NewArray(elementType, n, m)` |
+| `(T)x` | `Cs.Cast(type, x)` |
+| `x as T` | `Cs.As(x, type)` |
+| `x is pattern` | `Cs.Is(x, pattern)` |
+| `typeof(T)` | `Cs.TypeOf(type)` |
+| `default`, `default(T)` | `Cs.DefaultExpression()`, `Cs.DefaultExpression(type)` |
+| `checked(x)` | `Cs.Checked(x)` |
+| `x!` | `Cs.NullForgiving(x)` |
+| `x[i]` | `Cs.Index(x, i)` |
+| `this` | `Cs.This()` |
+| `c ? a : b` | `Cs.Conditional(c, a, b)` |
+| `ref x` as a value | `Cs.Ref(x)` |
+| `ref x`, `out x` as arguments | `Cs.RefArgument(x)`, `Cs.OutArgument(x)` |
+| a type used as an expression, `T.Member` | `Cs.TypeReference(type)` |
+| `Name<T1, T2>` | `Cs.GenericName("Name", t1, t2)` |
+| `target.Method<T>`, `Type.Method<T>` | `Cs.GenericMember(target, "Method", t)`, `Cs.GenericMember(type, "Method", t)` |
+| `(x)` | `Cs.Parenthesized(x)` |
+
+```csharp
+var create = Cs.GenericMember(Cs.Type("Factory"), "Create", Cs.Int).Call(Cs.OutArgument(Cs.Id("error")));
+var first = Cs.Index(Cs.Cast(Cs.Int.Array(), Cs.Id("value")), Cs.Literal(0)); // ((int[])value)[0]
+```
+
+The renderer adds the parentheses that precedence needs, as in the example above. `Cs.Parenthesized` is for the
+places where it does not and a render without them is refused with `EMIT001`: indexing a new array,
+`(new int[3])[0]`, and casting a negative literal to a named type, `(Color)(-1)`.
+
+`Cs.Is(x, Cs.TypePattern(type))` writes a test against a keyword or generic type. A named type with no designation
+reads as a constant name, so write `x is Foo` as `Cs.Is(x, Cs.ConstantPattern(Cs.TypeReference(type)))`.
+
+A method that implements an interface member explicitly takes `ExplicitInterface` on its builder and no access
+modifier:
+
+```csharp
+var shape = Cs.Document().Class("Square").Base("IShape")
+    .Method<int>("Sides").ExplicitInterface("IShape").Expression(Cs.Literal(4)).End() // int IShape.Sides() => 4;
+    .End().Build();
+```
+
 ## Switch statements and expressions
 
 Switches have typed, immutable sections, labels, patterns and arms. Multiple labels share one statement list;

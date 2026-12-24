@@ -2,6 +2,16 @@
 
 # Changelog
 
+## 0.7.2
+
+Additions only; rendered output of existing code does not change.
+
+- Short `Cs` factories for expressions that needed record constructors: `New`, `NewArray`, `Cast`, `As`, `Is`,
+  `TypeOf`, `DefaultExpression`, `Checked`, `NullForgiving`, `Index`, `This`, `Conditional`, `Ref`, `RefArgument`,
+  `OutArgument`, `TypeReference`, `GenericName`, `GenericMember` and `Parenthesized`. See
+  [Expression factories](statements-and-expressions.md#expression-factories).
+- `MethodBuilder.ExplicitInterface` builds an explicit interface implementation.
+
 ## 0.7.1
 
 No library changes: the code is the same as 0.7.0.
