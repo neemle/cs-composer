@@ -45,12 +45,6 @@ public static class ModelScenarios
         return document.Replace(path, change(document.At(path)));
     }
 
-    static CsDocument Reformat(string source, Func<CsNode, bool> match)
-    {
-        var document = Src(source);
-        return document.Reformat(Find(document, match));
-    }
-
     // A comment that keeps its parse origin, for attaching to nodes that have none.
     static CsComment Parsed(string text) => (CsComment)Src("class C { " + text + " int F; }").Descendants().First(n => n.Node is CsComment).Node;
 
@@ -143,13 +137,13 @@ public static class ModelScenarios
         yield return new("write.initializer-fresh-comment", () => Value(E(ExpressionKind.Array) with { Initializer = E(ExpressionKind.Initializer, Cs.Literal(1)) with { Comments = new[] { Comment("/* c */", CommentPlacement.Container) } } }), "class C\n{\n    void M()\n    {\n        object x = new[]\n        {\n            1\n            /* c */\n        };\n    }\n}\n");
         yield return new("write.initializer-parsed-comment", () => Value(E(ExpressionKind.Array) with { Initializer = E(ExpressionKind.Initializer, Cs.Literal(1), Cs.Literal(2)) with { Comments = new[] { Parsed("/* c */") with { Placement = CommentPlacement.Container } } } }), "class C\n{\n    void M()\n    {\n        object x = new[]\n        {\n            1,\n            2\n            /* c */\n        };\n    }\n}\n");
 
-        // Reformatted parsed statements are written fresh, with their comments and trivia.
-        yield return new("write.reformat-refs", () => Reformat("class C { void M(int x) { var r = __makeref(x); var t = __reftype(r); int v = __refvalue(r, int); } }", n => n is CsMethod), "class C\n{\n    void M(int x)\n    {\n        var r = __makeref(x);\n        var t = __reftype(r);\n        int v = __refvalue(r, int);\n    }\n}\n");
-        yield return new("write.reformat-aliases", () => Reformat("extern alias A;\nclass C { void M() { A::B.C(); global::D.E(); global::F(); } }", n => n is CsMethod), "extern alias A;\n\nclass C\n{\n    void M()\n    {\n        A::B.C();\n        global::D.E();\n        global::F();\n    }\n}\n");
-        yield return new("write.reformat-chain-directive", () => Reformat("class C\n{\n    void M()\n    {\n        a\n#if X\n#endif\n            .B().C();\n    }\n}\n", n => n is CsMethod), "class C\n{\n    void M()\n    {\n        a\n#if X\n#endif\n            .B().C();\n    }\n}\n");
-        yield return new("write.reformat-switch-comments", () => Reformat("class C { int M(int a) { return a switch { 1 => 2, /* c */ _ => 0 /* d */ }; } }", n => n is CsMethod), "class C\n{\n    int M(int a)\n    {\n        return a switch { 1 => 2, /* c */ _ => 0 /* d */ };\n    }\n}\n");
-        yield return new("write.reformat-initializer-comments", () => Reformat("class C { int[] F = { 1, /* c */ 2 /* d */ }; }", n => n is CsField), "class C\n{\n    int[] F = { 1, /* c */ 2 /* d */ };\n}\n");
-        yield return new("write.reformat-chain-comments", () => Reformat("class C { void M() { a /* x */ . /* y */ B /* z */ ( /* w */ ) /* v */ ; } }", n => n is CsMethod), "class C\n{\n    void M()\n    {\n        a /* x */./* y */ B /* z */ (/* w */ ) /* v */ ;\n    }\n}\n");
+        // Parsed statements are written fresh, with their comments and trivia.
+        yield return new("write.reformat-refs", () => Src("class C { void M(int x) { var r = __makeref(x); var t = __reftype(r); int v = __refvalue(r, int); } }"), "class C\n{\n    void M(int x)\n    {\n        var r = __makeref(x);\n        var t = __reftype(r);\n        int v = __refvalue(r, int);\n    }\n}\n");
+        yield return new("write.reformat-aliases", () => Src("extern alias A;\nclass C { void M() { A::B.C(); global::D.E(); global::F(); } }"), "extern alias A;\n\nclass C\n{\n    void M()\n    {\n        A::B.C();\n        global::D.E();\n        global::F();\n    }\n}\n");
+        yield return new("write.reformat-chain-directive", () => Src("class C\n{\n    void M()\n    {\n        a\n#if X\n#endif\n            .B().C();\n    }\n}\n"), "class C\n{\n    void M()\n    {\n        a\n#if X\n#endif\n            .B().C();\n    }\n}\n");
+        yield return new("write.reformat-switch-comments", () => Src("class C { int M(int a) { return a switch { 1 => 2, /* c */ _ => 0 /* d */ }; } }"), "class C\n{\n    int M(int a)\n    {\n        return a switch { 1 => 2, /* c */ _ => 0 /* d */ };\n    }\n}\n");
+        yield return new("write.reformat-initializer-comments", () => Src("class C { int[] F = { 1, /* c */ 2 /* d */ }; }"), "class C\n{\n    int[] F = { 1, /* c */ 2 /* d */ };\n}\n");
+        yield return new("write.reformat-chain-comments", () => Src("class C { void M() { a /* x */ . /* y */ B /* z */ ( /* w */ ) /* v */ ; } }"), "class C\n{\n    void M()\n    {\n        a /* x */./* y */ B /* z */ (/* w */ ) /* v */ ;\n    }\n}\n");
 
         // With validation off, writers refuse kinds the model does not define.
         yield return new("write.undefined-expression", () => Loose(E((ExpressionKind)99)), "throws ArgumentOutOfRangeException: Specified argument was out of the range of valid values. (Parameter 'e')");
@@ -174,8 +168,8 @@ public static class ModelScenarios
         yield return new("fresh.symbol", () => Edit("Run(1);\n", n => n is CsSymbol { Name: null, Options.Value: not null }, _ => Cs.Value(2)), "Run(2);\n");
         yield return new("fresh.instruction", () => Edit("if (a) { Run(); }\n", n => n is CsSymbol { Name: "Run" }, _ => Cs.Instruction(InstructionKind.Return)), "throws GenValidationException: SYM001 Items[0].Target: An expression value must be a symbol or expression.");
 
-        yield return new("reformat.global-symbol", () => Reformat("Run( 1 );\n", n => n is CsSymbol { Options.Value: not null }), "Run(1);\n");
-        yield return new("reformat.trivia-directive", () => Reformat("class C\n{\n    int F = 1\n#if X\n#endif\n        ;\n}\n", n => n is CsDirective), "class C\n{\n    int F = 1\n#if X\n#endif\n        ;\n}\n");
+        yield return new("reformat.global-symbol", () => Src("Run( 1 );\n"), "Run(1);\n");
+        yield return new("reformat.trivia-directive", () => Src("class C\n{\n    int F = 1\n#if X\n#endif\n        ;\n}\n"), "class C\n{\n    int F = 1\n#if X\n#endif\n        ;\n}\n");
 
         // Bytes: byte order marks, encodings and streams.
         yield return new("bytes.no-bom", () => Bytes(Src("class C { }").ToBytes(new EmitOptions { EmitBom = false })), "636C61737320430A7B0A7D0A");

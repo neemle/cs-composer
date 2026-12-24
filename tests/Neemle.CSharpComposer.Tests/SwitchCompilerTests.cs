@@ -83,7 +83,7 @@ public sealed class SwitchCompilerTests
             var fixture = Fixture(version);
             Assert.Empty(fixture.Validate());
             // Compile the canonical rendering and the parsed/reformatted tree.
-            string generated = Cs.Parse(fixture.Render(), new() { LanguageVersion = version }).Root.Reformat().Render();
+            string generated = Cs.Parse(fixture.Render(), new() { LanguageVersion = version }).Root.Render();
             await File.WriteAllTextAsync(Path.Combine(directory, "Program.cs"), generated + harness + "} }");
             var start = new ProcessStartInfo("dotnet")
             {

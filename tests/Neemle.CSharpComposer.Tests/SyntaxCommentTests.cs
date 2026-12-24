@@ -23,7 +23,7 @@ public sealed class SyntaxCommentTests
         Assert.Equal(1, formatted.Split(marker, StringSplitOptions.None).Length - 1);
         var reparsed = Cs.ParseTree(formatted);
         Assert.Empty(reparsed.Diagnostics);
-        Assert.Equal(formatted, reparsed.Root.Reformat().Render());
+        Assert.Equal(formatted, reparsed.Root.Render());
     }
     [Theory]
     [InlineData("class C { List</* type */ int> values; }")]
@@ -34,7 +34,7 @@ public sealed class SyntaxCommentTests
         var parsed = Cs.Parse(source);
         Assert.Empty(parsed.Diagnostics);
         string marker = source[source.IndexOf("/*", StringComparison.Ordinal)..(source.IndexOf("*/", StringComparison.Ordinal) + 2)];
-        string formatted = parsed.Root.Reformat().Render();
+        string formatted = parsed.Root.Render();
         Assert.Equal(1, formatted.Split(marker, StringSplitOptions.None).Length - 1);
         Assert.Empty(Cs.Parse(formatted).Diagnostics);
     }

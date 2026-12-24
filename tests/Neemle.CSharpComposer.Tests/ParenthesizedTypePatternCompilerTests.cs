@@ -7,7 +7,7 @@ using Xunit;
 namespace Neemle.CSharpComposer.Tests;
 
 // GENE-14: a keyword or array type in pattern position, with or without parentheses, is a type
-// pattern. It must never become a constant whose Reformat escapes the keyword (`(@string)`).
+// pattern. It must never become a constant whose render escapes the keyword (`(@string)`).
 [Trait("Category", "Integration")]
 public sealed class ParenthesizedTypePatternCompilerTests
 {
@@ -159,7 +159,7 @@ public sealed class ParenthesizedTypePatternCompilerTests
     [InlineData(Context.Case)]
     [InlineData(Context.Arm)]
     [InlineData(Context.Controls)]
-    public async Task Reformat_compiles_and_keeps_the_original_pattern_meaning(Context context)
+    public async Task Rendered_output_compiles_and_keeps_the_original_pattern_meaning(Context context)
     {
         foreach (var wrapper in new[] { Wrapper.Plain, Wrapper.Shadow })
         {
@@ -201,24 +201,24 @@ public sealed class ParenthesizedTypePatternCompilerTests
         Assert.Equal(ParseCoverage.Typed, whole.Coverage);
         Assert.Empty(whole.Diagnostics);
         FormatCheck.FixedPoint(whole.Root);
-        string documentReformat = whole.Root.Reformat().Render();
-        Assert.Equal(EscapedKeywordType.Matches(document).Count, EscapedKeywordType.Matches(documentReformat).Count);
+        string documentRendered = whole.Root.Render();
+        Assert.Equal(EscapedKeywordType.Matches(document).Count, EscapedKeywordType.Matches(documentRendered).Count);
 
-        var treeReformat = new Dictionary<string, string>();
+        var treeRendered = new Dictionary<string, string>();
         foreach (var row in rows)
         {
             var tree = Cs.ParseTree(row.Body);
             Assert.Equal(ParseCoverage.Typed, tree.Coverage);
             Assert.Empty(tree.Diagnostics);
             FormatCheck.FixedPoint(tree.Root);
-            string text = tree.Root.Reformat().Render();
+            string text = tree.Root.Render();
             Assert.Equal(EscapedKeywordType.Matches(row.Body).Count, EscapedKeywordType.Matches(text).Count);
-            treeReformat[row.Id] = text;
+            treeRendered[row.Id] = text;
         }
 
-        return new StringBuilder(documentReformat).Append('\n')
+        return new StringBuilder(documentRendered).Append('\n')
             .Append(RowsClass("RowsOrig", declarations, rows, r => r.Body))
-            .Append(RowsClass("RowsT", declarations, rows, r => treeReformat[r.Id]))
+            .Append(RowsClass("RowsT", declarations, rows, r => treeRendered[r.Id]))
             .Append(Harness)
             .ToString();
     }

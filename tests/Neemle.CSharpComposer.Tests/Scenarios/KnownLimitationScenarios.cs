@@ -25,7 +25,7 @@ public static class KnownLimitationScenarios
     {
         var document = Src(source);
         return string.Join(",", document.Descendants().Select(n => n.Node).OfType<CsStatement>().Select(s => s.Kind)) +
-            "\n" + document.Reformat().Render();
+            "\n" + document.Render();
     }
 
     static CsComment Trailing(string text) => new(text, text.StartsWith("//", StringComparison.Ordinal) ? CommentKind.Line : CommentKind.Block, CommentPlacement.Trailing);
@@ -169,7 +169,7 @@ public static class KnownLimitationScenarios
         yield return new("gene27.d8.async-lambda", () => Statements("class C\n{\n    void M(Task x)\n    {\n        Func<Task> f = async () => { await x; };\n    }\n}\n"), "Local,Expression\nclass C\n{\n    void M(Task x)\n    {\n        Func<Task> f = async () =>\n        {\n            await x;\n        };\n    }\n}\n");
         yield return new("gene27.d8.async-anonymous-method", () => Statements("class C\n{\n    void M(Task x)\n    {\n        Func<Task> f = async delegate { await x; };\n    }\n}\n"), "Local,Expression\nclass C\n{\n    void M(Task x)\n    {\n        Func<Task> f = async delegate\n        {\n            await x;\n        };\n    }\n}\n");
         yield return new("gene27.d8.async-local-function", () => Statements("class C\n{\n    void M(Task x)\n    {\n        async Task L() { await x; }\n    }\n}\n"), "LocalFunction,Expression\nclass C\n{\n    void M(Task x)\n    {\n        async Task L()\n        {\n            await x;\n        }\n    }\n}\n");
-        yield return new("gene27.d8.top-level", () => Cs.ParseTree("await x;").Root.Reformat().Render(), "await x;\n");
+        yield return new("gene27.d8.top-level", () => Cs.ParseTree("await x;").Root.Render(), "await x;\n");
         yield return new("gene27.d8.not-async", () => Statements("class C\n{\n    void M()\n    {\n        await x;\n    }\n}\n"), "Local\nclass C\n{\n    void M()\n    {\n        @await x;\n    }\n}\n");
         yield return new("gene27.d8.untouched", () => Src("class C\n{\n    async Task M(Task x)\n    {\n        await  x ;\n    }\n}\n").Render(), "class C\n{\n    async Task M(Task x)\n    {\n        await x;\n    }\n}\n");
 
@@ -187,7 +187,7 @@ public static class KnownLimitationScenarios
         yield return new("gene27.d5.member-line-then-block", () => InClass(new CsField(Cs.Int, "F") { Comments = new[] { Trailing("// a"), Trailing("/* b */") } }), "class C\n{\n    int F; /* b */ // a\n}\n");
         yield return new("gene27.d5.type-line-with-newline", () => new CsDocument { Types = new[] { new CsTypeDeclaration(TypeKind.Class, "C") { Comments = new[] { Trailing("// a\n"), Trailing("/* b */"), Trailing("/* c */") } } } }, "class C\n{\n} /* b */ /* c */ // a\n");
 
-        // D7: a replaced constraint shows in Render() without Reformat, and only its where clause changes.
+        // D7: a replaced constraint shows in Render(), and only its where clause changes.
         yield return new("gene27.d7.type", () => Constraint("class C<T> where T : class\n{\n    int  F;\n}\n", "class", Cs.Constraint("struct")).Render(), "class C<T>\n    where T : struct\n{\n    int F;\n}\n");
         yield return new("gene27.d7.method", () => Constraint("class C\n{\n    void M<T>()  where T : class, new() { }\n}\n", "new()", Cs.Constraint(Cs.Type("System.IDisposable"))).Render(), "class C\n{\n    void M<T>()\n        where T : class, System.IDisposable\n    {\n    }\n}\n");
         yield return new("gene27.d7.second-parameter", () => Constraint("class C<[A] T, U>\n    where T : class\n    where U : new()\n{\n}\n", "new()", Cs.Constraint("struct")).Render(), "class C<[A] T, U>\n    where T : class\n    where U : struct\n{\n}\n");
@@ -217,11 +217,11 @@ public static class KnownLimitationScenarios
         yield return new("gene27.d1.own-line-argument", () => Operand(OwnLineArguments, "a", Cs.Id("y")), "class C\n{\n    int F = G(y, b);\n}\n");
         yield return new("gene27.d1.pattern-directive", () => Src(PatternDirective), "class C\n{\n    int M(object o) => o switch { (1,\n#if X\n#endif\n        2) => 0, _ => 1 };\n}\n");
 
-        // D2: Reformat keeps a line after an embedded directive indented one level past the line its owner starts on.
-        yield return new("gene27.d2.reformat-document", () => Src(OperandDirective).Reformat(), OperandDirective);
-        yield return new("gene27.d2.reformat-statement-owner", () => Src(StatementDirective).Reformat(), StatementDirective);
-        yield return new("gene27.d2.reformat-directive-statement", () => { var d = Src(DirectiveStatements); return d.Reformat(Find(d, n => n is CsStatement { Kind: StatementKind.Directive })); }, DirectiveStatements);
-        yield return new("gene27.d2.reformat-disabled-text", () => { var d = Src(DirectiveStatements.Replace("#if DEBUG", "#if NEVER")); return d.Reformat(Find(d, n => n is CsStatement { Kind: StatementKind.DisabledText })); }, DirectiveStatements.Replace("#if DEBUG", "#if NEVER"));
+        // D2: a render keeps a line after an embedded directive indented one level past the line its owner starts on.
+        yield return new("gene27.d2.reformat-document", () => Src(OperandDirective), OperandDirective);
+        yield return new("gene27.d2.reformat-statement-owner", () => Src(StatementDirective), StatementDirective);
+        yield return new("gene27.d2.reformat-directive-statement", () => { var d = Src(DirectiveStatements); return d; }, DirectiveStatements);
+        yield return new("gene27.d2.reformat-disabled-text", () => { var d = Src(DirectiveStatements.Replace("#if DEBUG", "#if NEVER")); return d; }, DirectiveStatements.Replace("#if DEBUG", "#if NEVER"));
 
         // D6: a newly built node inside a multi-line chain replaces only its own text; the links keep their lines. A link
         // whose own shape changed renders again without the links below it, unless it cannot (then it renders whole).
@@ -253,9 +253,9 @@ public static class KnownLimitationScenarios
         yield return new("gene27.d4.block-remove-last", () => Members(BlockComments, 0), "class C\n{\n    void M()\n    {\n        a();\n        // tail\n    }\n}\n");
         yield return new("gene27.d4.namespace-remove-first", () => Members(NamespaceComments, 1), "namespace N\n{\n    // between\n    class B\n    {\n    }\n}\n");
         yield return new("gene27.d4.namespace-remove-last", () => Members(NamespaceComments, 0), "namespace N\n{\n    class A\n    {\n    }\n}\n");
-        // Reformat keeps its own blank lines; a comment stays before the item that followed it in source, a blank line
+        // A render keeps its own blank lines; a comment stays before the item that followed it in source, a blank line
         // apart from it (phase 3, R3).
-        yield return new("gene27.d4.reformat-after-insert", () => { var d = Members(TypeComments, -1, 0, 1, 2); return d.Reformat(Find(d, n => n is CsTypeDeclaration)); }, "class C\n{\n    int Z;\n    int A;\n    // about B\n    int B;\n    // container tail\n    int D;\n}\n");
+        yield return new("gene27.d4.reformat-after-insert", () => { var d = Members(TypeComments, -1, 0, 1, 2); return d; }, "class C\n{\n    int Z;\n    int A;\n    // about B\n    int B;\n    // container tail\n    int D;\n}\n");
 
         // Phase 3 (residual pre-existing defects, reproduced on 194c591). R1: a type header change made in the same edit
         // as a member list change renders, and so does a header change on its own, with the members kept byte for byte.
@@ -290,13 +290,13 @@ public static class KnownLimitationScenarios
         yield return new("gene27.r2.two-statements", () => EditAt("class C\n{\n    void M()\n    {\n        if (c)  a();\n    }\n}\n", n => n is CsBody { Statements.Count: 1 } b && b.Statements[0].Kind == StatementKind.Expression, 0, n => ((CsBody)n) with { Statements = new(((CsBody)n).Statements.Append(Cs.Statement(Cs.Call(Cs.Id("z"))))) }), "class C\n{\n    void M()\n    {\n        if (c)\n        {\n            a();\n            z();\n        }\n    }\n}\n");
         yield return new("gene27.r2.declaration", () => EditAt("class C\n{\n    void M()\n    {\n        if (c)  a();\n    }\n}\n", n => n is CsStatement { Kind: StatementKind.Expression }, 0, _ => Cs.Local(Cs.Int, "z", Cs.Literal(1))), "class C\n{\n    void M()\n    {\n        if (c)\n        {\n            int z = 1;\n        }\n    }\n}\n");
         yield return new("gene27.r2.moved-statement", () => { var d = Src("class C\n{\n    void M()\n    {\n        if (c)  a();\n        b();\n    }\n}\n"); var b = d.Descendants().Where(n => n.Node is CsStatement { Kind: StatementKind.Expression }).Last().Path; var moved = d.At(b); d = d.Remove(b); return d.Replace(Find(d, n => n is CsStatement { Kind: StatementKind.Expression }), moved); }, "class C\n{\n    void M()\n    {\n        if (c)\n        {\n            b();\n        }\n    }\n}\n");
-        yield return new("gene27.r2.reformat", () => Src("class C\n{\n    void M()\n    {\n        if (c)  a();\n    }\n}\n").Reformat(), "class C\n{\n    void M()\n    {\n        if (c)\n        {\n            a();\n        }\n    }\n}\n");
+        yield return new("gene27.r2.reformat", () => Src("class C\n{\n    void M()\n    {\n        if (c)  a();\n    }\n}\n"), "class C\n{\n    void M()\n    {\n        if (c)\n        {\n            a();\n        }\n    }\n}\n");
 
-        // R3: Reformat keeps a blank line between a container comment and the item after it, so the comment reads back
+        // R3: a render keeps a blank line between a container comment and the item after it, so the comment reads back
         // as the container's own.
-        yield return new("gene27.r3.type", () => Owners(Src(TypeComments).Reformat().Render()), "class C\n{\n    int A;\n    // about B\n    int B;\n    // container tail\n    int D;\n}\nowners: CsTypeDeclaration[]");
-        yield return new("gene27.r3.block", () => Owners(Src(BlockComments).Reformat().Render()), "class C\n{\n    void M()\n    {\n        a();\n        // middle\n        b();\n        // tail\n    }\n}\nowners: CsTypeDeclaration[] CsBody[Container]");
-        yield return new("gene27.r3.first-item", () => Owners(Src("class C\n{\n    // head\n\n    int A;\n}\n").Reformat().Render()), "class C\n{\n    // head\n    int A;\n}\nowners: CsTypeDeclaration[]");
+        yield return new("gene27.r3.type", () => Owners(Src(TypeComments).Render()), "class C\n{\n    int A;\n    // about B\n    int B;\n    // container tail\n    int D;\n}\nowners: CsTypeDeclaration[]");
+        yield return new("gene27.r3.block", () => Owners(Src(BlockComments).Render()), "class C\n{\n    void M()\n    {\n        a();\n        // middle\n        b();\n        // tail\n    }\n}\nowners: CsTypeDeclaration[] CsBody[Container]");
+        yield return new("gene27.r3.first-item", () => Owners(Src("class C\n{\n    // head\n\n    int A;\n}\n").Render()), "class C\n{\n    // head\n    int A;\n}\nowners: CsTypeDeclaration[]");
 
         // QA O1: a reshaped chain link with a trailing block comment leaves no trailing whitespace.
         yield return new("gene27.o1.trailing-block-comment", () => EditAt(CommentedLink, n => n is CsExpression { Kind: ExpressionKind.Invocation } e && e.Arguments[0].Text == "Select", 0, n => ((CsExpression)n) with { Arguments = new(((CsExpression)n).Arguments.Append(Cs.Id("z"))) }), "class C\n{\n    void M()\n    {\n        var r = source.Select(x => x * 2, z) /* s */ .ToList();\n    }\n}\n");
@@ -337,7 +337,7 @@ public static class KnownLimitationScenarios
         yield return new("gene27.r1.renamed-with-modifier", () => Type("class C\n{\n    int  A;\n}\n", t => t with { Name = "D", Modifiers = new[] { "sealed" } }), "sealed class D\n{\n    int A;\n}\n");
         yield return new("gene27.r1.base-replaced", () => Edit("class C : A\n{\n    int  X;\n}\n", n => n is CsType { Name: "A" }, _ => Cs.Type("B")), "class C : B\n{\n    int X;\n}\n");
         yield return new("gene27.r1.trailing-comment", () => Type("class C\n{\n    int  A;\n    int  B;\n} // t\n", t => t with { Modifiers = new[] { "public" }, Members = new[] { t.Members[0] } }), "public class C\n{\n    int A;\n} // t\n");
-        yield return new("gene27.r2.reformat-lambda-body", () => { var d = Src("class C\n{\n    Func<int, int> F = x =>\n        x  +  1;\n}\n"); return d.Reformat(Find(d, n => n is CsBody { Expression: not null })); }, "class C\n{\n    Func<int, int> F = x => x + 1;\n}\n");
+        yield return new("gene27.r2.reformat-lambda-body", () => { var d = Src("class C\n{\n    Func<int, int> F = x =>\n        x  +  1;\n}\n"); return d; }, "class C\n{\n    Func<int, int> F = x => x + 1;\n}\n");
         yield return new("gene27.r2.top-level", () => { var d = Src("if (a) F(1);\nG(2);\n"); var p = Find(d, n => n is CsExpression { Text: "1" }); return d.Replace(p, ((CsExpression)d.At(p)) with { Text = "7" }); }, "if (a)\n{\n    F(7);\n}\nG(2);\n");
         yield return new("gene27.splice.coalesce-left", () => Operand("class C\n{\n    int G = a  ??  b;\n}\n", "a", Cs.Binary(CsOperator.Coalesce, Cs.Id("p"), Cs.Id("q"))), "class C\n{\n    int G = (p ?? q) ?? b;\n}\n");
         yield return new("gene27.splice.coalesce-throw", () => Operand("class C\n{\n    int G = a  ??  b;\n}\n", "b", new CsExpression(ExpressionKind.Throw, "", new[] { Cs.Id("e") })), "class C\n{\n    int G = a ?? throw e;\n}\n");
@@ -396,15 +396,15 @@ public static class KnownLimitationScenarios
         yield return new("gene27.p4.l2.else-while", () => Statement(ThenElse, 1, Cs.While(Cs.Id("c"), Cs.Body(Cs.Statement(Cs.Call(Cs.Id("z")))))), "class C\n{\n    void M()\n    {\n        if (a)\n        {\n            x();\n        }\n        else\n        {\n            while (c)\n            {\n                z();\n            }\n        }\n    }\n}\n");
 
         // L3: a comment between an if's then-branch and its `else` stays before `else` when the if renders whole, and
-        // Reformat keeps it there too.
+        // an untouched render keeps it there too.
         yield return new("gene27.p4.l3.then-replaced", () => Statement(CommentBeforeElse, 0, ElselessIf()), "class C\n{\n    void M()\n    {\n        if (a)\n        {\n            if (b)\n            {\n                z();\n            }\n        } // c\n        // lead\n        else\n        {\n            y();\n        }\n    }\n}\n");
-        yield return new("gene27.p4.l3.reformat", () => Src(CommentBeforeElse).Reformat(), "class C\n{\n    void M()\n    {\n        if (a)\n        {\n            x();\n        } // c\n        // lead\n        else\n        {\n            y();\n        }\n    }\n}\n");
-        yield return new("gene27.p4.l3.leading", () => Src(InM("        // head\n        if (a) x();\n        else y();\n")).Reformat(), "class C\n{\n    void M()\n    {\n        // head\n        if (a)\n        {\n            x();\n        }\n        else\n        {\n            y();\n        }\n    }\n}\n");
-        yield return new("gene27.p4.l3.else-if", () => Src(InM("        if (a) x();\n        // lead\n        else if (b) y();\n")).Reformat(), "class C\n{\n    void M()\n    {\n        if (a)\n        {\n            x();\n        }\n        // lead\n        else if (b)\n        {\n            y();\n        }\n    }\n}\n");
-        yield return new("gene27.p4.l3.header-comment", () => Src(InM("        if /* h */ (a) x();\n        else y();\n")).Reformat(), "class C\n{\n    void M()\n    {\n        if (/* h */ a)\n        {\n            x();\n        }\n        else\n        {\n            y();\n        }\n    }\n}\n");
+        yield return new("gene27.p4.l3.reformat", () => Src(CommentBeforeElse), "class C\n{\n    void M()\n    {\n        if (a)\n        {\n            x();\n        } // c\n        // lead\n        else\n        {\n            y();\n        }\n    }\n}\n");
+        yield return new("gene27.p4.l3.leading", () => Src(InM("        // head\n        if (a) x();\n        else y();\n")), "class C\n{\n    void M()\n    {\n        // head\n        if (a)\n        {\n            x();\n        }\n        else\n        {\n            y();\n        }\n    }\n}\n");
+        yield return new("gene27.p4.l3.else-if", () => Src(InM("        if (a) x();\n        // lead\n        else if (b) y();\n")), "class C\n{\n    void M()\n    {\n        if (a)\n        {\n            x();\n        }\n        // lead\n        else if (b)\n        {\n            y();\n        }\n    }\n}\n");
+        yield return new("gene27.p4.l3.header-comment", () => Src(InM("        if /* h */ (a) x();\n        else y();\n")), "class C\n{\n    void M()\n    {\n        if (/* h */ a)\n        {\n            x();\n        }\n        else\n        {\n            y();\n        }\n    }\n}\n");
         yield return new("gene27.p4.l3.else-removed", () => EditAt(CommentBeforeElse, n => n is CsStatement { Kind: StatementKind.If }, 0, n => ((CsStatement)n) with { Else = null }), "class C\n{\n    void M()\n    {\n        if (a)\n        {\n            x();\n        } // c\n    }\n}\n");
-        yield return new("gene27.p4.l3.new-comment", () => EditAt(ThenElse, n => n is CsStatement { Kind: StatementKind.If }, 0, n => ((CsStatement)n) with { Comments = new[] { new CsComment("// new", CommentKind.Line, CommentPlacement.Container) } }).Reformat(), "class C\n{\n    void M()\n    {\n        // new\n        if (a)\n        {\n            x();\n        }\n        else\n        {\n            y();\n        }\n    }\n}\n");
-        yield return new("gene27.p4.l3.foreign-comment", () => EditAt(ThenElse, n => n is CsStatement { Kind: StatementKind.If }, 0, n => ((CsStatement)n) with { Comments = new[] { Foreign() } }).Reformat(), "class C\n{\n    void M()\n    {\n        // far\n        if (a)\n        {\n            x();\n        }\n        else\n        {\n            y();\n        }\n    }\n}\n");
+        yield return new("gene27.p4.l3.new-comment", () => EditAt(ThenElse, n => n is CsStatement { Kind: StatementKind.If }, 0, n => ((CsStatement)n) with { Comments = new[] { new CsComment("// new", CommentKind.Line, CommentPlacement.Container) } }), "class C\n{\n    void M()\n    {\n        // new\n        if (a)\n        {\n            x();\n        }\n        else\n        {\n            y();\n        }\n    }\n}\n");
+        yield return new("gene27.p4.l3.foreign-comment", () => EditAt(ThenElse, n => n is CsStatement { Kind: StatementKind.If }, 0, n => ((CsStatement)n) with { Comments = new[] { Foreign() } }), "class C\n{\n    void M()\n    {\n        // far\n        if (a)\n        {\n            x();\n        }\n        else\n        {\n            y();\n        }\n    }\n}\n");
         yield return new("gene27.p4.l3.built-if", () => InMethod(Cs.If(Cs.Id("a"), Cs.Body(Cs.Statement(Cs.Call(Cs.Id("x")))), Cs.Block(Cs.Statement(Cs.Call(Cs.Id("y"))))) with { Comments = new[] { Foreign() } }), "class C\n{\n    void M()\n    {\n        // far\n        if (a)\n        {\n            x();\n        }\n        else\n        {\n            y();\n        }\n    }\n}\n");
 
         // Interpolation holes: an edit inside a hole's expression changes only the edited node, and a changed text

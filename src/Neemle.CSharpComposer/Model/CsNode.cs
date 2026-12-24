@@ -24,10 +24,6 @@ public abstract record CsNode
 
     public ParseResult<CsNode> Parse(ParseContext context, CancellationToken cancellationToken) => FragmentParser.Parse(this, context, cancellationToken);
 
-    // GENE-29 F4 (AD E): every render formats the whole document; this returns the node unchanged.
-    [Obsolete("Every render formats the whole document (GENE-29); Reformat returns its input unchanged and is removed in 0.8.0.")]
-    public CsNode Reformat(RenderOptions? options = null) => this;
-
     public virtual bool Equals(CsNode? other) => other != null && NodeEquals(other);
 
     public override int GetHashCode() => NodeHash();

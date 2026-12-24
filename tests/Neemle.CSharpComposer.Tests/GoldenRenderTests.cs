@@ -32,7 +32,6 @@ public sealed class GoldenRenderTests
             "    public int Id { get; init; }\n\n" +
             "    public required string Name { get; init; }\n}\n";
         Assert.Equal(fileScoped, Sample().Render());
-        Assert.Equal(fileScoped, Sample().Reformat(new RenderOptions { Indent = "  " }).Render());
         Assert.Equal("namespace Example\n{\n\tpublic partial class User\n\t{\n\t\tpublic int Id { get; init; }\n\n" +
             "\t\tpublic required string Name { get; init; }\n\t}\n}\n",
             Sample().Render(new RenderOptions { Indent = "\t", NamespaceStyle = NamespaceStyle.BlockScoped }));

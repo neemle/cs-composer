@@ -13,7 +13,9 @@ dotnet run --project samples/Neemle.CSharpComposer.Demo -c Release -- --iteratio
 
 It runs four steps and exits with code 1 if any check fails:
 
-1. Builds a filename-free document from scratch and emits it to `byte[]` and to a `Stream`.
+1. Builds a filename-free document from scratch, with method bodies made by the
+   [expression factories](statements-and-expressions.md#expression-factories), and emits it to `byte[]` and to a
+   `Stream`.
 2. Parses a CRLF source with comments from a `byte[]` and from a `Stream` that starts at a nonzero position. It
    renames a method, inserts a method and moves a commented method to another class, then emits to `byte[]` and to a
    `Stream`. It checks that the formatted output is a fixed point, that every comment and literal appears exactly

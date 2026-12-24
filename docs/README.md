@@ -19,6 +19,7 @@ New to the library? Start with [Create, parse and edit documents](documents.md).
 - [Streams and encoding](streams-and-encoding.md): BOMs, encodings and stream handling.
 - [Known limitations](known-limitations.md)
 - [Changelog](changelog.md)
+- [Migration guide](migration.md): what to change when moving from 0.7.1 to 0.8.0.
 - [Demo application](demo.md)
 
 ## Syntax support

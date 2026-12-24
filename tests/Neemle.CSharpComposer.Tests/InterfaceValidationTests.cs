@@ -69,7 +69,7 @@ public sealed class InterfaceValidationTests
             .Method<int>("StaticImplemented").Static().Expression(Cs.Literal(9)).End()
             .Method<int>("StaticAbstract").Static().Abstract().End()
             .Method<int>("StaticVirtual").Static().Virtual().Expression(Cs.Literal(10)).End()
-            .Method(Cs.Void,"Native").Private().Static().Extern().Attribute(Cs.Attribute("System.Runtime.InteropServices.DllImport",Cs.Arg(Cs.String("example")))).End()
+            .Method(Cs.Void,"Native").Private().Static().Extern().Attribute(Cs.Attribute("System.Runtime.InteropServices.DllImport",Cs.AttributeArgument(Cs.Literal("example")))).End()
             .End().Build();
         Assert.Empty(document.Validate());
         Assert.Contains("static I()",document.Render());

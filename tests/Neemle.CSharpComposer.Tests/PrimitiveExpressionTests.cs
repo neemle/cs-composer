@@ -31,10 +31,10 @@ public sealed class PrimitiveExpressionTests
         Assert.Equal(ParseCoverage.Typed, parsed.Coverage);
         FormatCheck.FixedPoint(parsed.Root);
         Assert.DoesNotContain(parsed.Root.Descendants(), n => n.Node is CsRaw || n.Node is CsExpression { Kind: not ExpressionKind.Literal });
-        var formatted = parsed.Root.Reformat().Render();
+        var formatted = parsed.Root.Render();
         var reparsed = Cs.ParseTree(formatted);
         Assert.Empty(reparsed.Diagnostics);
-        Assert.Equal(formatted, reparsed.Root.Reformat().Render());
+        Assert.Equal(formatted, reparsed.Root.Render());
     }
 
     [Theory]
@@ -72,7 +72,7 @@ public sealed class PrimitiveExpressionTests
                 "return checked(changed.Value + tuple.second) + Generic<int>(x) + sizeof(int) + (8 | 3 & 1);";
             var parsed = Cs.ParseTree(source, CsLanguageVersion.CSharp14);
             Assert.Empty(parsed.Diagnostics);
-            string body = parsed.Root.Reformat().Render();
+            string body = parsed.Root.Render();
             await CompilerFixture.Run("class Program { static void Apply(ref int x, int add, out int result) { x += add; result=x; } " +
                 "static T Generic<T>(T x) { return x; } static int Run() { " + body + " } static void Main() { if(Run()!=32) throw new System.Exception(Run().ToString()); } }", "14.0");
         }

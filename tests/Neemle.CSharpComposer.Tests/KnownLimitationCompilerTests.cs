@@ -7,7 +7,7 @@ namespace Neemle.CSharpComposer.Tests;
 // GENE-27 phase 2 compiler witness: newly built nodes replaced next to embedded directives (D1), reformatted directive
 // owners (D2), edited multi-line chains (D6) and container comments after member removal (D4) still compile, and no
 // directive shares a line with code. Phase 3: a type header edited with its members (R1), edits inside brace-less
-// embedded statements (R2), a Reformat with container comments (R3), a reshaped chain link (O1), replacements next to an
+// embedded statements (R2), a render with container comments (R3), a reshaped chain link (O1), replacements next to an
 // indented region (O2a), in a lambda body (O2b), in interpolation holes (O2c) and next to an inactive branch (O2d) compile
 // with the branch both inactive and active. Phase 4: a header with its own comment edited (only the header renders
 // again), edits inside interpolation holes, of a text segment and of a format, an `if` put after `else` (L2) and an if
@@ -40,15 +40,15 @@ public sealed class KnownLimitationCompilerTests
     {
         yield return Swap(Statement, n => Id(n, "a"), Cs.Id("y")).Render();
         yield return Swap(Statement, n => Id(n, "a"), Cs.Binary(CsOperator.Multiply, Cs.Id("y"), Cs.Id("b"))).Render();
-        yield return Parse(Statement).Reformat().Render();
+        yield return Parse(Statement).Render();
         yield return Swap(Operand, n => Id(n, "a"), Cs.Id("y")).Render();
         yield return Swap(Operand, n => Id(n, "b"), Cs.Binary(CsOperator.Subtract, Cs.Id("c"), Cs.Id("d"))).Render();
         yield return Swap(Operand, n => Id(n, "a"), Cs.Binary(CsOperator.Multiply, Cs.Id("c"), Cs.Id("d"))).Render();
-        yield return Parse(Operand).Reformat().Render();
+        yield return Parse(Operand).Render();
         yield return Swap(Chain, n => Id(n, "source"), Cs.Id("y")).Render();
         yield return Swap(Chain, n => n is CsExpression { Kind: ExpressionKind.Lambda }, Cs.Id("f")).Render();
         yield return Swap(Chain, n => n is CsExpression { Kind: ExpressionKind.Literal, Text: "0" }, Cs.Literal(1)).Render();
-        yield return Parse(Chain).Reformat().Render();
+        yield return Parse(Chain).Render();
         var members = Parse(Members);
         var path = members.Descendants().First(n => n.Node is CsTypeDeclaration).Path;
         var type = (CsTypeDeclaration)members.At(path);
@@ -83,7 +83,7 @@ public sealed class KnownLimitationCompilerTests
         var path = header.Descendants().First(n => n.Node is CsTypeDeclaration).Path;
         var type = (CsTypeDeclaration)header.At(path);
         yield return header.Replace(path, type with { Modifiers = new[] { "sealed" }, Members = new[] { type.Members[1] } }).Render();
-        yield return Parse(Header).Reformat().Render();
+        yield return Parse(Header).Render();
         var document = Parse(Phase3);
         CsDocument Edit(CsDocument d, Func<CsNode, bool> match, int nth, Func<CsNode, CsNode> change)
         {

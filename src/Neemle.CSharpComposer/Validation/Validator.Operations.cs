@@ -13,6 +13,8 @@ internal sealed partial class Validator
         if (e.StringStyle != CsStringStyle.Regular && !stringOperation || e.Utf8 && e.Kind != ExpressionKind.StringLiteral || (e.Alignment != null || e.Format != null) && e.Kind != ExpressionKind.Interpolation) Error("GEN065", path, "String payload belongs to another expression kind.");
         if (e.StringStyle == CsStringStyle.Raw || e.Utf8 || e.Kind == ExpressionKind.Literal && (e.Text.EndsWith("u8", StringComparison.Ordinal) || e.Text.StartsWith("\"\"\"", StringComparison.Ordinal))) Feature("Raw or UTF-8 string", CsLanguageVersion.CSharp11, path);
         if (e.Kind == ExpressionKind.InterpolatedString && e.Arguments.Any(a => a?.Kind is not (ExpressionKind.StringText or ExpressionKind.Interpolation))) Error("GEN092", path, "Interpolated string requires text/interpolation parts.");
+        // Two text parts in a row read back as one part, so the model would not be the one that renders.
+        if (e.Kind == ExpressionKind.InterpolatedString && TextPartsTouch(e.Arguments)) Error("GEN092", path, "Adjacent text parts of an interpolated string must be one part.");
         if (e.Kind is ExpressionKind.StringText or ExpressionKind.Interpolation && parent != ExpressionKind.InterpolatedString) Error("GEN092", path, "String part belongs to an interpolated string.");
         if (e.Alignment != null) Expression(e.Alignment, path + ".Alignment", depth + 1);
         if ((e.PointerAccess || e.AliasAccess) && (e.Kind != ExpressionKind.Member || e.ConditionalAccess || e.PointerAccess && e.AliasAccess)) Error("GEN065", path, "Pointer/alias access belongs to a named member with one access mode.");
@@ -72,4 +74,11 @@ internal sealed partial class Validator
         if (e.Operator == CsOperator.UnsignedRightShift) Feature("Unsigned right shift", CsLanguageVersion.CSharp11, path);
     }
     static bool HasUnboundType(CsType type, int depth = 0) => depth <= Limits.MaxNestingDepth && (type.Form == TypeForm.UnboundGeneric || type.Element != null && HasUnboundType(type.Element, depth + 1) || type.Arguments?.Any(t => t != null && HasUnboundType(t, depth + 1)) == true);
+
+    static bool TextPartsTouch(Values<CsExpression> parts)
+    {
+        for (int i = 1; i < parts.Count; i++)
+            if (parts[i - 1]?.Kind == ExpressionKind.StringText && parts[i]?.Kind == ExpressionKind.StringText) return true;
+        return false;
+    }
 }

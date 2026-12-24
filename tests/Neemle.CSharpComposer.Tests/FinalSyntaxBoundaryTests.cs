@@ -30,7 +30,7 @@ public sealed class FinalSyntaxBoundaryTests
             var parsed = Cs.Parse(source, new() { LanguageVersion = CsLanguageVersion.CSharp7_3 });
             Assert.Empty(parsed.Diagnostics);
             Assert.Empty(parsed.Root.Validate());
-            await CompilerFixture.Run(parsed.Root.Reformat().Render(), "7.3");
+            await CompilerFixture.Run(parsed.Root.Render(), "7.3");
         }
     }
 }

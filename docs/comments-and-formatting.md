@@ -46,9 +46,8 @@ With `RenderOptions.Validate = false` nothing is read back, and the comment is w
 ## Formatting defaults
 
 Every render (`Render`, `ToBytes`, `WriteTo`, `CsTree.Render`) formats the whole document; its output depends only on
-the model, the `RenderOptions` and the document's newline. There is no separate formatter and nothing to opt into:
-`CsNode.Reformat`, `CsDocument.Reformat` and `CsTree.Reformat` are `[Obsolete]`, return their input unchanged (the
-path overloads still check the path) and will be removed in 0.8.0. The formatter:
+the model, the `RenderOptions` and the document's newline. There is no separate formatter and nothing to opt into
+(`Reformat` was removed in 0.8.0; see the [migration guide](migration.md)). The formatter:
 
 - indents with `RenderOptions.Indent` (four spaces by default) and puts braces on their own lines. Embedded statements
   are always braced, auto-properties stay on one line, and an `else if` stays a chain;

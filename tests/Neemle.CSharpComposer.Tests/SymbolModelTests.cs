@@ -49,7 +49,7 @@ public sealed class SymbolModelTests
         Assert.Empty(parsed.Root.Validate());
         FormatCheck.FixedPoint(parsed.Root);
         Assert.DoesNotContain(parsed.Root.Descendants(), n => n.Node is CsStatement or CsRaw);
-        var formatted = parsed.Root.Reformat().Render();
+        var formatted = parsed.Root.Render();
         Assert.Empty(Cs.ParseTree(formatted).Diagnostics);
     }
 

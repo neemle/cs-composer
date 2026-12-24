@@ -33,7 +33,7 @@ public sealed class LambdaTests
         Assert.DoesNotContain(parsed.Root.Descendants(), n => n.Node is CsStatement { Kind: StatementKind.Raw } ||
             n.Node is CsExpression { Kind: ExpressionKind.Raw });
         FormatCheck.FixedPoint(parsed.Root);
-        var reformatted = Cs.Parse(parsed.Root.Reformat().Render());
+        var reformatted = Cs.Parse(parsed.Root.Render());
         Assert.Empty(reformatted.Diagnostics);
         Assert.Empty(reformatted.Root.Validate());
     }
@@ -134,7 +134,7 @@ public sealed class LambdaTests
         var parsed = Cs.Parse(source);
         Assert.Empty(parsed.Diagnostics);
         FormatCheck.FixedPoint(parsed.Root);
-        string formatted = parsed.Root.Reformat().Render();
+        string formatted = parsed.Root.Render();
         foreach (string comment in new[] { "/* parameter */", "/* arrow */", "// body" })
             Assert.Equal(1, formatted.Split(comment, StringSplitOptions.None).Length - 1);
         Assert.Empty(Cs.Parse(formatted).Diagnostics);

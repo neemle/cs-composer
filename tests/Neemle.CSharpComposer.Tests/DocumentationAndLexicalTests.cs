@@ -19,7 +19,7 @@ public sealed class DocumentationAndLexicalTests
         var changed = parsed.Root.Replace(selected.Path, (CsXmlNode)selected.Node with { Value = "Prefer " });
         Assert.Contains("Prefer ", changed.Render());
         FormatCheck.FixedPoint(parsed.Root);
-        Assert.Empty(Cs.Parse(changed.Reformat().Render()).Root.Validate());
+        Assert.Empty(Cs.Parse(changed.Render()).Root.Validate());
     }
 
     [Theory]
@@ -33,7 +33,7 @@ public sealed class DocumentationAndLexicalTests
         Assert.Empty(parsed.Diagnostics);
         Assert.Contains(parsed.Root.Descendants(), n => n.Node is CsCref);
         Assert.Empty(parsed.Root.Validate());
-        Assert.Empty(Cs.Parse(parsed.Root.Reformat().Render()).Root.Validate());
+        Assert.Empty(Cs.Parse(parsed.Root.Render()).Root.Validate());
     }
 
     [Theory]
@@ -51,7 +51,7 @@ public sealed class DocumentationAndLexicalTests
         Assert.Empty(parsed.Diagnostics);
         Assert.Empty(parsed.Root.Validate());
         Assert.DoesNotContain(parsed.Root.Descendants(), n => n.Node is CsRaw or CsRawMember);
-        Assert.Empty(Cs.Parse(parsed.Root.Reformat().Render()).Diagnostics);
+        Assert.Empty(Cs.Parse(parsed.Root.Render()).Diagnostics);
     }
 
     [Fact]
@@ -63,6 +63,6 @@ public sealed class DocumentationAndLexicalTests
         Assert.Contains(parsed.Root.Items, n => n is CsDisabledText);
         Assert.DoesNotContain(parsed.Root.Items, n => n is CsRaw);
         FormatCheck.FixedPoint(parsed.Root);
-        Assert.Empty(Cs.Parse(parsed.Root.Reformat().Render()).Diagnostics);
+        Assert.Empty(Cs.Parse(parsed.Root.Render()).Diagnostics);
     }
 }

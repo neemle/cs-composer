@@ -22,7 +22,7 @@ public sealed class CompilationSyntaxTests
         Assert.Empty(parsed.Root.Validate());
         Assert.DoesNotContain(parsed.Root.Descendants(), n => n.Node is CsRaw or CsRawMember);
         FormatCheck.FixedPoint(parsed.Root);
-        Assert.Empty(Cs.Parse(parsed.Root.Reformat().Render()).Diagnostics);
+        Assert.Empty(Cs.Parse(parsed.Root.Render()).Diagnostics);
     }
 
     // Integration: these tests build or run composed source with the real compiler host.
@@ -35,7 +35,7 @@ public sealed class CompilationSyntaxTests
             const string source = "#nullable enable\nusing System; using Point = (int X, int Y);\n#pragma warning disable CS0219\nPoint point = (2,3); if(point.X+point.Y!=5) { throw new Exception(); }";
             var parsed = Cs.Parse(source);
             Assert.Empty(parsed.Diagnostics);
-            await CompilerFixture.Run(parsed.Root.Reformat().Render(), "14.0");
+            await CompilerFixture.Run(parsed.Root.Render(), "14.0");
         }
     }
 }

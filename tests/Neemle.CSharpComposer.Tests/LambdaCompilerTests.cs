@@ -52,7 +52,7 @@ public sealed class LambdaCompilerTests
         Assert.Empty(parsed.Root.Validate());
         var location = parsed.Root.Descendants().Single(n => n.Node is CsTypeDeclaration);
         var renamed = parsed.Root.Replace(location.Path, (CsTypeDeclaration)location.Node with { Name = "ParsedLambdas" });
-        string reformatted = (renamed with { Usings = Values<CsUsing>.Empty }).Reformat().Render();
+        string reformatted = (renamed with { Usings = Values<CsUsing>.Empty }).Render();
         string harness = "public delegate int RefHandler(ref int x); class Program { static void Check(bool ok) { if(!ok) throw new System.Exception(\"Lambda semantics\"); } static void Main() { ";
         foreach (string name in new[] { "Lambdas", "ParsedLambdas" })
         {

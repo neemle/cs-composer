@@ -23,7 +23,7 @@ public sealed class BindingSyntaxTests
         var parsed = Cs.ParseTree(source);
         Assert.Empty(parsed.Diagnostics);
         FormatCheck.FixedPoint(parsed.Root);
-        Assert.Empty(Cs.ParseTree(parsed.Root.Reformat().Render()).Diagnostics);
+        Assert.Empty(Cs.ParseTree(parsed.Root.Render()).Diagnostics);
         Assert.DoesNotContain(parsed.Root.Descendants(), n => n.Node is CsRaw || n.Node is CsExpression { Kind: ExpressionKind.Raw });
     }
 
@@ -39,7 +39,7 @@ public sealed class BindingSyntaxTests
                 "foreach (var (left,right) in new[] {(1,2),(3,4)}) { sum += left+right; } return sum;";
             var parsed = Cs.ParseTree(body);
             Assert.Empty(parsed.Diagnostics);
-            await CompilerFixture.Run("class Program { static int Run() { " + parsed.Root.Reformat().Render() +
+            await CompilerFixture.Run("class Program { static int Run() { " + parsed.Root.Render() +
                 " } static void Main() { if(Run()!=25) throw new System.Exception(Run().ToString()); } }", "14.0");
         }
     }

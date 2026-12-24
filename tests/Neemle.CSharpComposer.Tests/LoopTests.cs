@@ -39,7 +39,7 @@ public sealed class LoopTests
         Assert.DoesNotContain(parsed.Root.Descendants(), n => n.Node is CsRaw or CsRawMember ||
             n.Node is CsStatement { Kind: StatementKind.Raw } || n.Node is CsExpression { Kind: ExpressionKind.Raw });
         FormatCheck.FixedPoint(parsed.Root);
-        var reformatted = Cs.Parse(parsed.Root.Reformat().Render());
+        var reformatted = Cs.Parse(parsed.Root.Render());
         Assert.Empty(reformatted.Diagnostics);
         Assert.Empty(reformatted.Root.Validate());
     }

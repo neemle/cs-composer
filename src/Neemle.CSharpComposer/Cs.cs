@@ -80,7 +80,7 @@ public static partial class Cs
 
     public static CsType Int => Type<int>();
 
-    public static CsExpression String(string value) => Literal(value);
+    public static CsType String => Type<string>();
 
     public static CsType Bool => Type<bool>();
 
@@ -169,7 +169,7 @@ public static partial class Cs
     public static CsAttribute Attribute(CsType type, params AttributeArgument[] arguments) =>
         new CsAttribute(type) { Arguments = arguments };
 
-    public static AttributeArgument Arg(CsExpression value, string? name = null) => new AttributeArgument(value, name);
+    public static AttributeArgument AttributeArgument(CsExpression value, string? name = null) => new AttributeArgument(value, name);
 
     public static CsConstraint Constraint(string kind) => new CsConstraint(kind);
 

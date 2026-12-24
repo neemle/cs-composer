@@ -55,7 +55,7 @@ public sealed class RendererTests
 
     [InlineData("\"\\\n\r\t\0\u2028\u2029\u0001", "\"\\\"\\\\\\n\\r\\t\\0\\u2028\\u2029\\u0001\"")]
     [InlineData("Привіт 世界 '", "\"Привіт 世界 '\"")]
-    public void String_literals_escape_control_characters(string value,string expected) => Assert.Equal(expected,Cs.String(value).Text);
+    public void String_literals_escape_control_characters(string value,string expected) => Assert.Equal(expected,Cs.Literal(value).Text);
 
     [Fact(DisplayName =
         "[SEC][UC-002] " +

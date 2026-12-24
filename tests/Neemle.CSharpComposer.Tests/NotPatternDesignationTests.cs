@@ -115,7 +115,7 @@ public sealed class NotPatternDesignationTests
         Assert.DoesNotContain(parsed.Root.Descendants(), n => n.Node is CsRaw);
         Assert.Contains(parsed.Root.Descendants(), n => n.Node is CsPattern);
         FormatCheck.FixedPoint(parsed.Root);
-        Assert.Empty(Cs.ParseTree(parsed.Root.Reformat().Render()).Diagnostics);
+        Assert.Empty(Cs.ParseTree(parsed.Root.Render()).Diagnostics);
         string document = "class C { object M(" + row.Parameters + ") { " + row.Body + " } }";
         var whole = Cs.Parse(document);
         Assert.Empty(whole.Diagnostics);
@@ -204,10 +204,10 @@ public sealed class NotPatternDesignationTests
         public async Task Compiler_verdicts_match_the_matrix() => Assert.Empty(await Mismatches(Rows, row => row.Body));
 
         [Fact]
-        public async Task Reformatted_rows_without_CS8780_keep_their_compiler_verdict()
+        public async Task Rendered_rows_without_CS8780_keep_their_compiler_verdict()
         {
             var rows = Rows.Where(row => row.Compiler != Verdict.CS8780).ToArray();
-            Assert.Empty(await Mismatches(rows, row => Cs.ParseTree(row.Body).Root.Reformat().Render()));
+            Assert.Empty(await Mismatches(rows, row => Cs.ParseTree(row.Body).Root.Render()));
         }
     }
 }

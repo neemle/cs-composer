@@ -51,10 +51,10 @@ public sealed class ExpressionSymbolTests
         Assert.Equal(ParseCoverage.Typed, result.Coverage);
         FormatCheck.FixedPoint(result.Root);
         Assert.DoesNotContain(result.Root.Descendants(), n => n.Node is CsRaw || n.Node is CsExpression { Kind: not ExpressionKind.Literal });
-        var fresh = result.Root.Reformat().Render();
+        var fresh = result.Root.Render();
         var reparsed = Cs.ParseTree(fresh);
         Assert.Empty(reparsed.Diagnostics);
-        Assert.Equal(fresh, reparsed.Root.Reformat().Render());
+        Assert.Equal(fresh, reparsed.Root.Render());
     }
 
     [Theory]
@@ -90,7 +90,7 @@ public sealed class ExpressionSymbolTests
                 "return (boxed is int ? probe.Value : default(int)) + length + (typeof(int) == boxed.GetType() ? 1 : 0);";
             var tree = Cs.ParseTree(body, version);
             Assert.Empty(tree.Diagnostics);
-            string generated = tree.Root.Reformat().Render();
+            string generated = tree.Root.Render();
             await CompilerFixture.Run("class Probe { public int Value; public int[] Values; } class Program { static int Run() { " + generated +
                 " } static void Main() { if(Run()!=13) throw new System.Exception(); } }", language);
         }

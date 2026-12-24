@@ -47,7 +47,7 @@ public static class ApiScenarios
         yield return new("api.factories", () => InClass(new CsMethod(Cs.Void, "M")
         {
             Body = Cs.Body(
-                Cs.Var("a", Cs.String("s")),
+                Cs.Var("a", Cs.Literal("s")),
                 Cs.Statement(Cs.Call(Cs.Member(Cs.Id("a"), "Trim"))),
                 Cs.Statement(Cs.RawExpression("Run()")),
                 Cs.RawStatement("Stop();"),
@@ -65,7 +65,7 @@ public static class ApiScenarios
             .Nullable(NullableMode.Enable)
             .Using("System")
             .Using("System.Text", isGlobal: true)
-            .Attribute(Cs.Attribute("System.CLSCompliant", Cs.Arg(Cs.Literal(true))) with { Target = "assembly" })
+            .Attribute(Cs.Attribute("System.CLSCompliant", Cs.AttributeArgument(Cs.Literal(true))) with { Target = "assembly" })
             .When(true, f => f.Using("System.IO"))
             .When(false, f => f.Using("System.Net"))
             .AddRange(new[] { new CsTypeDeclaration(TypeKind.Interface, "I") })

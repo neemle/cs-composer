@@ -9,7 +9,7 @@ public sealed class EngineFeatureTests
     internal static CsDocument Features()
     {
         var doc=Cs.Document().Namespace("Features").Using("System").Using("System.Threading.Tasks")
-            .Attribute(Cs.Attribute("System.Reflection.AssemblyMetadata",Cs.Arg(Cs.String("Key")),Cs.Arg(Cs.String("Value"))) with { Target="assembly" });
+            .Attribute(Cs.Attribute("System.Reflection.AssemblyMetadata",Cs.AttributeArgument(Cs.Literal("Key")),Cs.AttributeArgument(Cs.Literal("Value"))) with { Target="assembly" });
         var constraints=new[]{Cs.Constraint("new()"),Cs.Constraint("class"),Cs.Constraint(Cs.Type("System.IDisposable"))};
         doc.Class("Base").Public().Partial().Abstract().Generic("T",constraints)
             .Field<int>("_value").Protected().ReadOnly().Initialize(Cs.Literal(1)).End()
@@ -20,12 +20,12 @@ public sealed class EngineFeatureTests
             .Method(Cs.TypeParameter("T"),"Create").Public().Abstract().Generic("U",Cs.Constraint("notnull")).Parameter(Cs.TypeParameter("U"),"value").End()
             .End();
         doc.Class("Derived").Public().Sealed().Base(Cs.Type("Base").Generic(Cs.TypeParameter("T"))).Generic("T",constraints)
-            .Attribute(Cs.Attribute("System.Obsolete",Cs.Arg(Cs.String("Use another type")),Cs.Arg(Cs.String("GEN001"),"DiagnosticId")))
+            .Attribute(Cs.Attribute("System.Obsolete",Cs.AttributeArgument(Cs.Literal("Use another type")),Cs.AttributeArgument(Cs.Literal("GEN001"),"DiagnosticId")))
             .Constructor().Public().Parameter(Cs.Int,"value").Base(Cs.Id("value")).Body().End()
             .Constructor().Public().This(Cs.Literal(1)).Body().End()
             .Property<int>("Value").Public().Override().Expression(Cs.Id("_value")).End()
             .Event("System.Action","Changed").Public().Override().End()
-            .Property<string>("Name").Public().Required().Get().Init().Initialize(Cs.String("名前")).End()
+            .Property<string>("Name").Public().Required().Get().Init().Initialize(Cs.Literal("名前")).End()
             .Field<int>("_current").Private().End()
             .Property<int>("Current").Public().Get(body:Cs.Body(Cs.Return(Cs.Id("_current")))).Set("private",Cs.Body(Cs.Statement(Cs.Assign(Cs.Id("_current"),Cs.Id("value"))))).End()
             .Method(Cs.TypeParameter("T"),"Create").Public().Override().Sealed().Generic("U").Parameter(Cs.TypeParameter("U"),"value").Expression(Cs.RawExpression("new T()")).End()

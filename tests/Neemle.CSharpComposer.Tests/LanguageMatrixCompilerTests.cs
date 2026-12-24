@@ -27,6 +27,6 @@ public sealed class LanguageMatrixCompilerTests
         Assert.Empty(parsed.Diagnostics);
         Assert.Empty(parsed.Root.Validate());
         Assert.DoesNotContain(parsed.Root.Descendants(), n => n.Node is CsRaw or CsRawMember);
-        await CompilerFixture.Run(parsed.Root.Reformat().Render(), language);
+        await CompilerFixture.Run(parsed.Root.Render(), language);
     }
 }

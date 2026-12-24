@@ -51,6 +51,9 @@ public sealed record CsExpression(ExpressionKind Kind, string Text, Values<CsExp
 
     public CsExpression Await() => new CsExpression(ExpressionKind.Await, "", new[] { this });
 
+    // Type arguments on a name or a member access: `Name<T>`, `target.Method<T>`. Validation refuses them elsewhere.
+    public CsExpression Generic(params CsType[] typeArguments) => this with { TypeArguments = typeArguments };
+
     // Record equality, written out so that a chain is compared along Arguments[0] in a loop instead of one
     // nested call per link (GENE-19 D10). The members and their meaning are those the compiler would compare.
     public bool Equals(CsExpression? other)

@@ -25,7 +25,7 @@ public sealed class DeclarationSyntaxTests
         Assert.Empty(parsed.Root.Validate());
         Assert.DoesNotContain(parsed.Root.Descendants(), n => n.Node is CsRaw or CsRawMember);
         FormatCheck.FixedPoint(parsed.Root);
-        var formatted = parsed.Root.Reformat().Render();
+        var formatted = parsed.Root.Render();
         Assert.Empty(Cs.Parse(formatted).Diagnostics);
     }
 
@@ -44,7 +44,7 @@ public sealed class DeclarationSyntaxTests
             var parsed = Cs.Parse(source);
             Assert.Empty(parsed.Diagnostics);
             Assert.Empty(parsed.Root.Validate());
-            await CompilerFixture.Run(parsed.Root.Reformat().Render(), "14.0");
+            await CompilerFixture.Run(parsed.Root.Render(), "14.0");
         }
     }
 }

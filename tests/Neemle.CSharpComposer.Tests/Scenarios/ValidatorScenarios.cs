@@ -68,7 +68,7 @@ public static class ValidatorScenarios
 
         // Attributes.
         yield return new("validator.attribute.target", () => new CsDocument { Attributes = new[] { Cs.Attribute("X") with { Target = "nowhere" } } }, "invalid: GEN006 Unknown attribute target.");
-        yield return new("validator.attribute.named-argument", () => new CsDocument { Attributes = new[] { Cs.Attribute("X", Cs.Arg(Cs.Literal(1), "1bad")) with { Target = "assembly" } } }, "invalid: GEN003 Invalid identifier.");
+        yield return new("validator.attribute.named-argument", () => new CsDocument { Attributes = new[] { Cs.Attribute("X", Cs.AttributeArgument(Cs.Literal(1), "1bad")) with { Target = "assembly" } } }, "invalid: GEN003 Invalid identifier.");
 
         // Type shapes.
         yield return new("validator.type.named-payload-on-array", () => Typed(Cs.Int.Array() with { Name = "x" }), "invalid: GEN065 Payload belongs to another type form.");

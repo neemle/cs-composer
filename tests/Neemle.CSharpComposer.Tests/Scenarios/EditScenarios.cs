@@ -118,8 +118,7 @@ public static class EditScenarios
         yield return new("edit.move-to-shallower", () => { var d = Src("class C { class N { int F; } }"); return d.Move(new NodePath(0, 0, 0), new NodePath(0), 0); }, "class C\n{\n    int F;\n\n    class N\n    {\n    }\n}\n");
         yield return new("edit.move-into-self", () => { var d = Src("class C { class N { } }"); return d.Move(new NodePath(0), new NodePath(0, 0), 0); }, "throws ArgumentException: Cannot move a node into its own subtree.");
         yield return new("edit.move-root", () => { var d = Src("class C { }"); return d.Move(NodePath.Root, NodePath.Root, 0); }, "throws ArgumentException: Cannot move a node into its own subtree.");
-        yield return new("edit.reformat-path", () => { var d = Src("class C { int  F ; void M( ) { Run( ); } }"); return d.Reformat(Find(d, n => n is CsMethod)); }, "class C\n{\n    int F;\n\n    void M()\n    {\n        Run();\n    }\n}\n");
-        yield return new("edit.reformat-node", () => Src("class C{int F;}").Types[0].Reformat(), "CsTypeDeclaration(CsField(CsType))");
+        yield return new("edit.reformat-path", () => { var d = Src("class C { int  F ; void M( ) { Run( ); } }"); return d; }, "class C\n{\n    int F;\n\n    void M()\n    {\n        Run();\n    }\n}\n");
         yield return new("edit.find", () => { var d = Src("class C { int P { get; } class N { } }"); return d.FindType("C")!.FindProperty("P")!.Name + d.FindType("C")!.FindType("N")!.Name + d.FindType("X") + d.Types[0].Properties.Count() + d.Types[0].Types.Count(); }, "PN11");
         yield return new("edit.descendants", () => Src("class C { int F; }").Descendants(), "[]CsDocument [0]CsTypeDeclaration [0,0]CsField [0,0,0]CsType");
         yield return new("edit.document-null-attributes", () => new CsDocument { Attributes = null!, Types = new[] { new CsTypeDeclaration(TypeKind.Class, "C") } }, "invalid: GEN002 Required node or collection is null.");
@@ -144,7 +143,7 @@ public static class EditScenarios
         yield return new("tree.move-across", () => { var t = Cs.ParseTree("{ A(); } { B(); }").Root; var a = Find(t, n => n is CsSymbol { Name: "A" }); var second = t.Descendants().Where(n => n.Node is CsTree).Select(n => n.Path).Last(); return t.Move(new NodePath(a.Segments.Take(a.Segments.Count - 2).ToArray()), second, 0); }, "{\n}\n{\n    A();\n    B();\n}\n");
         yield return new("tree.move-into-self", () => Cs.ParseTree("{ A(); }").Root.Move(new NodePath(0), new NodePath(0, 0), 0), "throws ArgumentException: Cannot move a node into its own subtree.");
         yield return new("tree.move-root", () => Cs.ParseTree("A();").Root.Move(NodePath.Root, NodePath.Root, 0), "throws ArgumentException: Cannot move a node into its own subtree.");
-        yield return new("tree.reformat-path", () => { var t = Cs.ParseTree("if(a){Run( );}").Root; return t.Reformat(new NodePath(0)); }, "if (a)\n{\n    Run();\n}\n");
+        yield return new("tree.reformat-path", () => { var t = Cs.ParseTree("if(a){Run( );}").Root; return t; }, "if (a)\n{\n    Run();\n}\n");
         yield return new("tree.descendants", () => Cs.ParseTree("Run();").Root.Descendants(), "[]CsTree [0]CsSymbol [0,0]CsSymbolOptions [0,0,0]CsSymbol [0,0,0,0]CsSymbolOptions [0,0,1]CsSymbol [0,0,1,0]CsSymbolOptions");
 
         // Paths.

@@ -18,7 +18,7 @@ public sealed class FullSyntaxCompilerTests
         Assert.Empty(parsed.Diagnostics);
         Assert.Empty(parsed.Root.Validate());
         Assert.DoesNotContain(parsed.Root.Descendants(), n => n.Node is CsRaw or CsRawMember);
-        await CompilerFixture.Run(parsed.Root.Reformat().Render(), "14.0");
+        await CompilerFixture.Run(parsed.Root.Render(), "14.0");
     }
 
     [Fact]
@@ -30,7 +30,7 @@ public sealed class FullSyntaxCompilerTests
         var parsed = Cs.Parse(source);
         Assert.Empty(parsed.Diagnostics);
         Assert.Empty(parsed.Root.Validate());
-        await CompilerFixture.Run(parsed.Root.Reformat().Render(), "14.0");
+        await CompilerFixture.Run(parsed.Root.Render(), "14.0");
     }
 
     [Fact]
@@ -41,6 +41,6 @@ public sealed class FullSyntaxCompilerTests
         var parsed = Cs.Parse(source, new() { LanguageVersion = CsLanguageVersion.Preview });
         Assert.Empty(parsed.Diagnostics);
         Assert.Empty(parsed.Root.Validate());
-        await CompilerFixture.Run(parsed.Root.Reformat().Render(), "preview");
+        await CompilerFixture.Run(parsed.Root.Render(), "preview");
     }
 }

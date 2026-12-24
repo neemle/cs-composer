@@ -21,6 +21,70 @@ Raw type/expression/statement/body/member escapes preserve caller syntax without
 Explicit `raw.Parse(new ParseContext(ParseKind.Expression))` attempts typed conversion; failed conversion preserves
 the original Raw node. Ordinary rendering never executes Raw or implicitly converts it into a structured tree.
 
+## Expression factories
+
+| C# | Factory |
+|---|---|
+| `new T(a, b)` | `Cs.New(type, a, b)` |
+| `new T[n]`, `new T[n, m]` | `Cs.NewArray(elementType, n)`, `Cs.NewArray(elementType, n, m)` |
+| `new T[] { a, b }` | `Cs.NewArray(elementType) with { Initializer = ... }` |
+| `(T)x` | `Cs.Cast(type, x)` |
+| `x as T` | `Cs.As(x, type)` |
+| `x is pattern`, `x is T` | `Cs.Is(x, pattern)`, `Cs.Is(x, type)` |
+| `typeof(T)` | `Cs.TypeOf(type)` |
+| `default`, `default(T)` | `Cs.DefaultExpression()`, `Cs.DefaultExpression(type)` |
+| `checked(x)` | `Cs.Checked(x)` |
+| `x!` | `Cs.NullForgiving(x)` |
+| `x[i]`, `x[i, j]` | `Cs.Index(x, i)`, `Cs.Index(x, i, j)` |
+| `this` | `Cs.This()` |
+| `c ? a : b` | `Cs.Conditional(c, a, b)` |
+| `ref x` as a value | `Cs.Ref(x)` |
+| `ref x`, `out x` as arguments | `Cs.RefArgument(x)`, `Cs.OutArgument(x)` |
+| a type used as an expression, `T.Member` | `Cs.TypeReference(type)` |
+| `Name<T1, T2>` | `Cs.Id("Name").Generic(t1, t2)` |
+| `target.Method<T>` | `target.Member("Method").Generic(t)` |
+| `(x)` | `Cs.Parenthesized(x)` |
+
+```csharp
+// Factory.Create<int>(out error)
+var create = Cs.Id("Factory").Member("Create").Generic(Cs.Int).Call(Cs.OutArgument(Cs.Id("error")));
+// ((int[])value)[0]
+var first = Cs.Index(Cs.Cast(Cs.Int.Array(), Cs.Id("value")), Cs.Literal(0));
+```
+
+A factory has the name of its `ExpressionKind`, with three exceptions. `Cs.Default()` is the switch label, so the
+expression is `DefaultExpression`, as with `Switch` / `SwitchExpression` and `Throw` / `ThrowExpression`. `Cs.Array`
+is the array type, so the expression is `NewArray`. An `Argument` with a modifier is `RefArgument` or `OutArgument`.
+
+`Generic` puts type arguments on a name or on a member access and nowhere else (`GEN065`). It is a method of the
+expression, like `Member`, `Call` and `Await`, and each of the four is also on `Cs`:
+`Cs.Generic(expression, t)` is `expression.Generic(t)`. With a name as text, `Cs.Generic("List", Cs.Int)` is the
+type `List<int>`.
+
+The renderer adds the parentheses that precedence needs, as in the example above. `Cs.Parenthesized` is for the
+places where it does not and a render without them is refused with `EMIT001`:
+
+- indexing a new array: `(new int[3])[0]`;
+- casting a negative number literal to a named type, `global::` types included: `(Color)(-1)`, `(Scale)(-1.5D)`;
+- a test against a nullable type as the condition of `?:`: `(x is int?) ? a : b`;
+- a lambda as the first branch of `?:`: `c ? (() => 1) : other`.
+
+It also renders `(x as int?) ? a : b` and a generic name before `<`, `(F<int>) < y`, but neither compiles as C#.
+
+`Cs.Ref` is a value, not an argument: `Cs.Call(f, Cs.Ref(x))` is refused with `EMIT001`; use `Cs.RefArgument(x)`.
+
+`Cs.Is(x, type)` writes a named type, such as `Foo` or `global::System.Uri`, as a constant pattern, which is how
+`x is Foo` reads. Keyword, generic, array and nullable types are written as a type test.
+
+A method that implements an interface member explicitly takes `ExplicitInterface` on its builder and no access
+modifier:
+
+```csharp
+var shape = Cs.Document().Class("Square").Base("IShape")
+    .Method<int>("Sides").ExplicitInterface("IShape").Expression(Cs.Literal(4)).End() // int IShape.Sides() => 4;
+    .End().Build();
+```
+
 ## Switch statements and expressions
 
 Switches have typed, immutable sections, labels, patterns and arms. Multiple labels share one statement list;

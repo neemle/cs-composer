@@ -59,10 +59,9 @@ operations; `ParameterSymbols` and query `Parts` are compounds, so callers do no
 The checked-in [syntax matrix](syntax-coverage.json) maps 250 reference grammar forms to their model and
 exercised corpus fixture; three entries describe malformed-input recovery rather than valid language constructs.
 
-The tree supports `Children`, `Descendants`, `At`, `Replace`, `Insert`, `Remove`, `Move`, `Detach`, `Reformat`,
-`Validate` and `Render` (`Reformat` is obsolete and returns its input). Paths belong to immutable snapshots. Options
-and compound symbols participate in traversal, structural equality and rewriting. Every render formats the whole
-document and honors `RenderOptions.Indent`. Validation rejects contradictory or unused options, invalid identifiers, instruction
+The tree supports `Children`, `Descendants`, `At`, `Replace`, `Insert`, `Remove`, `Move`, `Detach`, `Validate` and
+`Render`. Paths belong to immutable snapshots. Options and compound symbols participate in traversal, structural
+equality and rewriting. Every render formats the whole document and honors `RenderOptions.Indent`. Validation rejects contradictory or unused options, invalid identifiers, instruction
 slots, malformed arguments, invalid transfer contexts, null/deep graphs, a parsed comment owned twice and version violations.
 Rendering uses the existing typed backend; type resolution, conversions and overload selection remain compiler
 responsibilities. Compilation/execution tests cover every stable target from C# 7.3 through 15 and explicitly opted-in preview syntax.

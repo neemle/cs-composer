@@ -4,7 +4,7 @@ using static Neemle.CSharpComposer.Tests.Scenarios.Build;
 
 namespace Neemle.CSharpComposer.Tests.Scenarios;
 
-// Rendering of edited parsed documents: renamed tree symbols, chain edits, the obsolete Reformat, list edits with comments,
+// Rendering of edited parsed documents: renamed tree symbols, chain edits, list edits with comments,
 // and render options. GENE-29 F4 (AD 84939297 v2): every render formats the whole document, so the rows that pinned kept
 // source layout (renamed scalars, one reformatted node of each kind) were deleted with the preserving renderer, and the
 // rest pin the formatted output.
@@ -18,12 +18,6 @@ public static class PreservedScenarios
         var document = Src(source);
         var path = Find(document, match);
         return document.Replace(path, change(document.At(path)));
-    }
-
-    static CsDocument Reformat(string source, Func<CsNode, bool> match)
-    {
-        var document = Src(source);
-        return document.Reformat(Find(document, match));
     }
 
     const string Chain = "class C\n{\n    void M()\n    {\n        a.B(1).C(2).D(3);\n    }\n}\n";
@@ -58,25 +52,14 @@ public static class PreservedScenarios
             return Edit("class C { void M() { " + chain + "; } }", n => n is CsExpression { Kind: ExpressionKind.Identifier, Text: "a" }, n => Cs.Id("b"));
         }, "class C\n{\n    void M()\n    {\n        b.M0()\n            .M1()\n            .M2()\n            .M3()\n            .M4()\n            .M5()\n            .M6()\n            .M7()\n            .M8()\n            .M9()\n            .M10()\n            .M11()\n            .M12()\n            .M13()\n            .M14()\n            .M15()\n            .M16()\n            .M17()\n            .M18()\n            .M19()\n            .M20()\n            .M21()\n            .M22()\n            .M23()\n            .M24()\n            .M25()\n            .M26()\n            .M27()\n            .M28()\n            .M29()\n            .M30()\n            .M31()\n            .M32()\n            .M33()\n            .M34()\n            .M35()\n            .M36()\n            .M37()\n            .M38()\n            .M39();\n    }\n}\n");
 
-        // Reformat is obsolete and returns its input unchanged (GENE-29 F4): the content below renders as any render does.
-        yield return new("reformat.returns-input", () =>
-        {
-            var document = Src("class C { int  F; }");
-            var path = Find(document, n => n is CsField);
-            var tree = Cs.ParseTree("Run();").Root;
-            var symbol = tree.Descendants().First().Path;
-            return ReferenceEquals(document.Reformat(new RenderOptions { Indent = "\t" }), document) && ReferenceEquals(document.Reformat(path), document) &&
-                ReferenceEquals(document.At(path).Reformat(), document.At(path)) && ReferenceEquals(tree.Reformat(), tree) && ReferenceEquals(tree.Reformat(symbol), tree);
-        }, "true");
-        yield return new("reformat.path-checked", () => Src("class C { }").Reformat(new NodePath(new[] { 3 })), "throws ArgumentOutOfRangeException: Specified argument was out of the range of valid values. (Parameter 'path')");
-        yield return new("reformat.tree-path-checked", () => Cs.ParseTree("Run();").Root.Reformat(new NodePath(new[] { 3 })), "throws ArgumentOutOfRangeException: Specified argument was out of the range of valid values. (Parameter 'path')");
-        yield return new("reformat.xml", () => Reformat("/// <summary>a  b</summary>\nclass C { }\n", n => n is CsXmlNode { Name: "summary" }), "/// <summary>a  b</summary>\nclass C\n{\n}\n");
-        yield return new("reformat.cref", () => Reformat("/// <see cref=\"M( int )\"/>\nclass C { }\n", n => n is CsCref), "/// <see cref=\"M(int)\" />\nclass C\n{\n}\n");
-        yield return new("reformat.trivia", () => Reformat("class C { int M() => (\n#if true\n1\n#endif\n); }", n => n is CsSyntaxTrivia), "class C\n{\n    int M() => (\n#if true\n        1\n#endif\n        );\n}\n");
-        yield return new("reformat.statement-in-section", () => Reformat("class C { void M(int a) { switch (a) { case 1: Run( ); break; } } }", n => n is CsSwitchSection), "class C\n{\n    void M(int a)\n    {\n        switch (a)\n        {\n            case 1:\n                Run();\n                break;\n        }\n    }\n}\n");
-        yield return new("reformat.global-statement", () => Reformat("System.Console.WriteLine( 1 );\n", n => n is CsGlobalStatement), "System.Console.WriteLine(1);\n");
-        yield return new("reformat.document", () => Src("namespace N { class C { int  F; } }").Reformat(), "namespace N\n{\n    class C\n    {\n        int F;\n    }\n}\n");
-        yield return new("reformat.document-file-namespace", () => Src("namespace N;\nclass C { int  F; }\n").Reformat(new RenderOptions { NamespaceStyle = NamespaceStyle.BlockScoped, Indent = "\t" }), "namespace N;\n\nclass C\n{\n    int F;\n}\n");
+        // Rendering formats documentation, trivia, switch sections, global statements and whole documents.
+        yield return new("reformat.xml", () => Src("/// <summary>a  b</summary>\nclass C { }\n"), "/// <summary>a  b</summary>\nclass C\n{\n}\n");
+        yield return new("reformat.cref", () => Src("/// <see cref=\"M( int )\"/>\nclass C { }\n"), "/// <see cref=\"M(int)\" />\nclass C\n{\n}\n");
+        yield return new("reformat.trivia", () => Src("class C { int M() => (\n#if true\n1\n#endif\n); }"), "class C\n{\n    int M() => (\n#if true\n        1\n#endif\n        );\n}\n");
+        yield return new("reformat.statement-in-section", () => Src("class C { void M(int a) { switch (a) { case 1: Run( ); break; } } }"), "class C\n{\n    void M(int a)\n    {\n        switch (a)\n        {\n            case 1:\n                Run();\n                break;\n        }\n    }\n}\n");
+        yield return new("reformat.global-statement", () => Src("System.Console.WriteLine( 1 );\n"), "System.Console.WriteLine(1);\n");
+        yield return new("reformat.document", () => Src("namespace N { class C { int  F; } }"), "namespace N\n{\n    class C\n    {\n        int F;\n    }\n}\n");
+        yield return new("reformat.document-file-namespace", () => Src("namespace N;\nclass C { int  F; }\n"), "namespace N;\n\nclass C\n{\n    int F;\n}\n");
 
         // List edits with comments.
         yield return new("list.container-comment-added", () => Edit("class C\n{\n    int F;\n}\n", n => n is CsTypeDeclaration, n => ((CsTypeDeclaration)n) with { Comments = new[] { new CsComment("// tail", CommentKind.Line, CommentPlacement.Container) }, Members = new(((CsTypeDeclaration)n).Members.Append(new CsField(Cs.Int, "G"))) }), "class C\n{\n    int F;\n    int G;\n    // tail\n}\n");

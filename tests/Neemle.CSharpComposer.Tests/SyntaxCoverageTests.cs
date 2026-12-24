@@ -31,11 +31,11 @@ public sealed class SyntaxCoverageTests
             Assert.Empty(parsed.Root.Validate());
             FormatCheck.FixedPoint(parsed.Root);
             AssertTyped(parsed.Root.Descendants().Select(n => n.Node));
-            var formatted = parsed.Root.Reformat().Render();
+            var formatted = parsed.Root.Render();
             var reparsed = Cs.ParseTree(formatted, language);
             Assert.Empty(reparsed.Diagnostics);
             AssertTyped(reparsed.Root.Descendants().Select(n => n.Node));
-            Assert.Equal(formatted, reparsed.Root.Reformat().Render());
+            Assert.Equal(formatted, reparsed.Root.Render());
         }
         else
         {
@@ -45,12 +45,12 @@ public sealed class SyntaxCoverageTests
             Assert.Empty(parsed.Root.Validate());
             FormatCheck.FixedPoint(parsed.Root);
             AssertTyped(parsed.Root.Descendants().Select(n => n.Node));
-            var formatted = parsed.Root.Reformat().Render();
+            var formatted = parsed.Root.Render();
             var reparsed = Cs.Parse(formatted, new() { LanguageVersion = language });
             Assert.Empty(reparsed.Diagnostics);
             Assert.Empty(reparsed.Root.Validate());
             AssertTyped(reparsed.Root.Descendants().Select(n => n.Node));
-            Assert.Equal(formatted, reparsed.Root.Reformat().Render());
+            Assert.Equal(formatted, reparsed.Root.Render());
         }
     }
 
