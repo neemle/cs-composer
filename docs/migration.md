@@ -223,11 +223,13 @@ var shape = Cs.Document().Class("Square").Base("IShape")
 ### Text parts of an interpolated string
 
 Two `StringText` parts in a row read back as one part. In 0.7.1 an edit that left them side by side, such as
-removing the hole between them, succeeded and the render then failed with `EMIT001`. In 0.8.0 validation refuses
-the model with `GEN092`, so the edit itself throws `GenValidationException`. Write one text part instead.
+removing the hole between them, succeeded; a checked render then failed with `EMIT001`, while a render with
+`Validate = false` wrote the joined text. In 0.8.0 validation refuses the model with `GEN092`, so the edit itself
+throws `GenValidationException`. This also stops an edit that removes a hole and inserts another in a second step.
+Use `Replace` to write the whole interpolated string in one edit, with one text part where the texts would touch.
 
 ```csharp
-// 0.7.1: for $"a{x}b", Remove returns and Render throws EMIT001
+// 0.7.1: for $"a{x}b", Remove returns and a checked Render throws EMIT001
 var edited = document.Remove(hole);
 string text = edited.Render();
 // 0.8.0: Remove throws GEN092; replace the string with one that has a single text part, $"ab"
@@ -243,3 +245,6 @@ string text = edited.Render();
   no longer called where the new method fits the arguments: the library's method wins. Delete yours.
 - With `using static Neemle.CSharpComposer.Cs;`, a helper of your own with the name and parameters of a new factory,
   imported the same way from another class, becomes ambiguous (`CS0121`). Delete the helper.
+- With both `using System;` and `using static Neemle.CSharpComposer.Cs;`, `Index.FromStart(1)` and `Index.End` no
+  longer compile (`CS0119`, because of `Cs.Index`): write `System.Index`. `String.Empty` and `nameof(String)` are
+  ambiguous (`CS0229`, because of `Cs.String`): write `string`.
