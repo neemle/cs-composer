@@ -21,10 +21,29 @@ CsDocument scratch = Cs.Document(CsLanguageVersion.CSharp14).Namespace("Demo.Gen
         .Property<string>("Name").Public().Required().Get().Init().End()
         .Method<int>("Twice").Public().Parameter<int>("input")
             .Body(Cs.Return(Cs.Binary(CsOperator.Multiply, Cs.Id("input"), Cs.Literal(2)))).End()
+        // The expression factories: is, ?:, cast, typeof, new T[n], x[i], checked and type arguments.
+        .Method(Cs.String, "Label").Public().Static().Parameter<object>("value")
+            .Expression(Cs.Conditional(Cs.Is(Cs.Id("value"), Cs.String), Cs.Cast(Cs.String, Cs.Id("value")),
+                Cs.TypeOf("User").Member("Name"))).End()
+        .Method(Cs.Int.Array(), "Pair").Public().Static().Parameter<int>("first")
+            .Body(
+                Cs.Var("items", Cs.NewArray(Cs.Int, Cs.Literal(2))),
+                Cs.Statement(Cs.Assign(Cs.Index(Cs.Id("items"), Cs.Literal(0)), Cs.Id("first"))),
+                Cs.Statement(Cs.Assign(Cs.Index(Cs.Id("items"), Cs.Literal(1)),
+                    Cs.Checked(Cs.Binary(CsOperator.Multiply, Cs.Id("first"), Cs.Literal(2))))),
+                Cs.Return(Cs.Id("items"))).End()
+        .Method(Cs.Int.Array(), "None").Public().Static()
+            .Expression(Cs.Id("System").Member("Array").Member("Empty").Generic(Cs.Int).Call()).End()
     .End();
 byte[] scratchBytes = scratch.ToBytes();
 using (var s = new MemoryStream()) { scratch.WriteTo(s); Check(s.ToArray().SequenceEqual(scratchBytes), "WriteTo(Stream) == ToBytes()"); }
-Console.Write(Encoding.UTF8.GetString(scratchBytes));
+string scratchText = Encoding.UTF8.GetString(scratchBytes);
+Console.Write(scratchText);
+Check(scratchText.Contains("=> value is string ? (string)value : typeof(User).Name;", StringComparison.Ordinal) &&
+    scratchText.Contains("var items = new int[2];", StringComparison.Ordinal) &&
+    scratchText.Contains("items[1] = checked(first * 2);", StringComparison.Ordinal) &&
+    scratchText.Contains("=> System.Array.Empty<int>();", StringComparison.Ordinal),
+    "expression factories render is, ?:, cast, typeof, new T[n], x[i], checked and type arguments");
 
 Console.WriteLine("== 2. Parse CRLF source from byte[] and from a positioned Stream, edit, emit ==");
 const string untouched = "    // Never edited.\r\n    public static class Untouched\r\n    {\r\n        public const string Text = \"a // b\";\r\n    }\r\n";

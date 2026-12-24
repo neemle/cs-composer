@@ -16,7 +16,7 @@ public sealed class CSharp15SyntaxTests
         Assert.Empty(parsed.Diagnostics);
         Assert.Empty(parsed.Root.Validate());
         Assert.DoesNotContain(parsed.Root.Descendants(), n => n.Node is CsRaw or CsRawMember);
-        Assert.Empty(Cs.Parse(parsed.Root.Reformat().Render()).Diagnostics);
+        Assert.Empty(Cs.Parse(parsed.Root.Render()).Diagnostics);
         Assert.Contains(Cs.Parse(source, new() { LanguageVersion = CsLanguageVersion.CSharp14 }).Diagnostics, d => d.Code == "GEN073");
     }
 
@@ -26,7 +26,7 @@ public sealed class CSharp15SyntaxTests
         const string source = "List<int> values = [with(capacity: 8), 1, 2];";
         var parsed = Cs.ParseTree(source);
         Assert.Empty(parsed.Diagnostics);
-        Assert.Empty(Cs.ParseTree(parsed.Root.Reformat().Render()).Diagnostics);
+        Assert.Empty(Cs.ParseTree(parsed.Root.Render()).Diagnostics);
         Assert.Contains(Cs.ParseTree(source, CsLanguageVersion.CSharp14).Diagnostics, d => d.Code == "GEN073");
         Assert.NotEmpty(Cs.ParseTree("List<int> values = [1, with(8)];").Diagnostics);
     }
@@ -37,7 +37,7 @@ public sealed class CSharp15SyntaxTests
         const string source = "outer: for (int i=0; i<3; i++) { while (true) { if(i==1) { continue outer; } break outer; } }";
         var parsed = Cs.ParseTree(source);
         Assert.Empty(parsed.Diagnostics);
-        Assert.Empty(Cs.ParseTree(parsed.Root.Reformat().Render()).Diagnostics);
+        Assert.Empty(Cs.ParseTree(parsed.Root.Render()).Diagnostics);
         Assert.Contains(Cs.ParseTree(source, CsLanguageVersion.CSharp14).Diagnostics, d => d.Code == "GEN073");
         Assert.NotEmpty(Cs.ParseTree("while(true) { break missing; }").Diagnostics);
         Assert.NotEmpty(Cs.ParseTree("s: switch(x) { default: continue s; }").Diagnostics);
@@ -59,7 +59,7 @@ public sealed class CSharp15SyntaxTests
             var parsed = Cs.Parse(source);
             Assert.Empty(parsed.Diagnostics);
             Assert.Empty(parsed.Root.Validate());
-            await CompilerFixture.Run(parsed.Root.Reformat().Render(), "15.0");
+            await CompilerFixture.Run(parsed.Root.Render(), "15.0");
         }
     }
 }

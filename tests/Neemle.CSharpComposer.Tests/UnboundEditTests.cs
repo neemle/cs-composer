@@ -12,7 +12,7 @@ public sealed class UnboundEditTests
         var method = (CsMethod)type.Members[0];
         var edited = document with { Types = new[] { type with { Members = new CsMember[] {
             method with { Modifiers = new[] { "public" }, ReturnType = Cs.Type<string>(),
-                Body = Cs.Body(Cs.Return(Cs.String("changed"))) } } } } };
+                Body = Cs.Body(Cs.Return(Cs.Literal("changed"))) } } } } };
         Assert.Contains("public string M()", edited.Render());
         Assert.Contains("return \"changed\";", edited.Render());
         Assert.Equal("class C\n{\n    int M()\n    {\n        return 1;\n    }\n}\n", document.Render());

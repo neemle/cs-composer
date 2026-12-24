@@ -45,10 +45,10 @@ public sealed class SyntaxEditingTests
         const string source = "class C {\r\n    #if false\r\n    invalid \" source\r\n    #else\r\n    int value;\r\n    #endif\r\n}";
         var parsed = Cs.Parse(source);
         Assert.Empty(parsed.Diagnostics);
-        string formatted = parsed.Root.Reformat().Render();
+        string formatted = parsed.Root.Render();
         var reparsed = Cs.Parse(formatted);
         Assert.Empty(reparsed.Diagnostics);
-        Assert.Equal(formatted, reparsed.Root.Reformat().Render());
+        Assert.Equal(formatted, reparsed.Root.Render());
     }
 
     [Fact]

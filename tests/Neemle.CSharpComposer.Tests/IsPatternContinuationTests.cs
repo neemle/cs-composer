@@ -89,7 +89,7 @@ public sealed class IsPatternContinuationTests
     ];
 
     // Syntactically accepted, rejected only by binding (CS0019, CS0120): the parse must stay typed and
-    // its reformatted output must draw the same compiler diagnostics as the source.
+    // its rendered output must draw the same compiler diagnostics as the source.
     static readonly Row[] SemanticOnly =
     [
         ("D14", "o is string s ?? y"),
@@ -194,7 +194,7 @@ public sealed class IsPatternContinuationTests
         FormatCheck.FixedPoint(tree.Root);
     }
 
-    static string Reformat(string expression) => Cs.ParseTree(Statement(expression)).Root.Reformat().Render();
+    static string Rendered(string expression) => Cs.ParseTree(Statement(expression)).Root.Render();
 
     static CsExpression Returned(string expression)
     {
@@ -310,22 +310,22 @@ public sealed class IsPatternContinuationTests
         }
 
         [Fact]
-        public async Task Compiler_accepts_the_accepted_rows_and_their_reformatted_output()
+        public async Task Compiler_accepts_the_accepted_rows_and_their_rendered_output()
         {
             var source = await Compile(Accepted, row => Statement(row.Expression));
-            var reformatted = await Compile(Accepted, row => Reformat(row.Expression));
-            Assert.All(Accepted.Select((row, i) => (row.Id, Codes: source[i].Concat(reformatted[i]))), x => Assert.True(!x.Codes.Any(), x.Id + ": " + string.Join(",", x.Codes)));
+            var rendered = await Compile(Accepted, row => Rendered(row.Expression));
+            Assert.All(Accepted.Select((row, i) => (row.Id, Codes: source[i].Concat(rendered[i]))), x => Assert.True(!x.Codes.Any(), x.Id + ": " + string.Join(",", x.Codes)));
         }
 
         [Fact]
-        public async Task Reformatted_semantic_rows_draw_the_compiler_diagnostics_of_their_source()
+        public async Task Rendered_semantic_rows_draw_the_compiler_diagnostics_of_their_source()
         {
             var source = await Compile(SemanticOnly, row => Statement(row.Expression));
-            var reformatted = await Compile(SemanticOnly, row => Reformat(row.Expression));
-            Assert.All(SemanticOnly.Select((row, i) => (row.Id, Source: source[i], Reformatted: reformatted[i])), x =>
+            var rendered = await Compile(SemanticOnly, row => Rendered(row.Expression));
+            Assert.All(SemanticOnly.Select((row, i) => (row.Id, Source: source[i], Rendered: rendered[i])), x =>
             {
                 Assert.True(x.Source.Count > 0, x.Id + " compiled");
-                Assert.True(x.Source.SetEquals(x.Reformatted), x.Id + ": [" + string.Join(",", x.Source) + "] vs [" + string.Join(",", x.Reformatted) + "]");
+                Assert.True(x.Source.SetEquals(x.Rendered), x.Id + ": [" + string.Join(",", x.Source) + "] vs [" + string.Join(",", x.Rendered) + "]");
             });
         }
     }

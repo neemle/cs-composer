@@ -37,7 +37,7 @@ public sealed class SwitchTests
         Assert.Equal(2, result.Sections[0].Labels.Count);
         Assert.Equal(StatementKind.GotoCase, result.Sections[0].Body.Statements[0].Kind);
         FormatCheck.FixedPoint(parsed.Root);
-        Assert.Equal(source, parsed.Root.Reformat().Render());
+        Assert.Equal(source, parsed.Root.Render());
     }
 
     [Theory]
@@ -58,7 +58,7 @@ public sealed class SwitchTests
             n.Node is CsStatement { Kind: StatementKind.Raw } || n.Node is CsExpression { Kind: ExpressionKind.Raw });
         Assert.Empty(result.Root.Validate());
         FormatCheck.FixedPoint(result.Root);
-        var reformatted = Cs.Parse(result.Root.Reformat().Render());
+        var reformatted = Cs.Parse(result.Root.Render());
         Assert.Empty(reformatted.Diagnostics);
         Assert.Empty(reformatted.Root.Validate());
     }

@@ -50,11 +50,11 @@ public static partial class Cs
 
     public static CsExpression Checked(CsExpression value) => new(ExpressionKind.Checked, "", new[] { value });
 
-    public static CsExpression NullForgiving(CsExpression value) =>
-        new(ExpressionKind.NullForgiving, "", new[] { value });
+    public static CsExpression NullForgiving(CsExpression expression) =>
+        new(ExpressionKind.NullForgiving, "", new[] { expression });
 
-    public static CsExpression Index(CsExpression receiver, params CsExpression[] indexes) =>
-        new(ExpressionKind.Index, "", new Values<CsExpression>(indexes.Prepend(receiver)));
+    public static CsExpression Index(CsExpression expression, params CsExpression[] indexes) =>
+        new(ExpressionKind.Index, "", new Values<CsExpression>(indexes.Prepend(expression)));
 
     public static CsExpression This() => new(ExpressionKind.This, "", Values<CsExpression>.Empty);
 
@@ -74,14 +74,9 @@ public static partial class Cs
     public static CsExpression TypeReference(CsType type) =>
         new(ExpressionKind.TypeReference, "", Values<CsExpression>.Empty) { Type = type };
 
-    public static CsExpression GenericName(string name, params CsType[] typeArguments) =>
-        Id(name) with { TypeArguments = typeArguments };
-
-    public static CsExpression GenericMember(CsExpression expression, string name, params CsType[] typeArguments) =>
-        expression.Member(name) with { TypeArguments = typeArguments };
-
-    public static CsExpression GenericMember(CsType type, string name, params CsType[] typeArguments) =>
-        GenericMember(TypeReference(type), name, typeArguments);
+    // Type arguments on a name or a member access: `Name<T>`, `target.Method<T>`. The same as expression.Generic.
+    public static CsExpression Generic(CsExpression expression, params CsType[] typeArguments) =>
+        expression.Generic(typeArguments);
 
     // The renderer adds the parentheses that precedence needs. This is for the places where it does not, such as
     // indexing a new array, `(new int[3])[0]`, or casting a negative literal to a named type, `(Color)(-1)`.

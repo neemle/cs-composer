@@ -116,26 +116,22 @@ public sealed class RenderingContractTests
 
 
     [Fact]
-    public void Reformatting_documentation_nodes_keeps_the_reference_and_the_declaration()
+    public void Rendering_documentation_nodes_keeps_the_reference_and_the_declaration()
     {
         const string source = "/// <summary>See <see cref=\"M(int)\"/>.</summary>\nclass C { void M(int a) { } }";
         var document = Cs.Parse(source).Root;
         var kinds = new[] { typeof(CsComment), typeof(CsXmlNode), typeof(CsXmlAttribute), typeof(CsCref) };
-        var paths = document.Descendants().Where(n => kinds.Contains(n.Node.GetType())).Select(n => n.Path).ToArray();
-        Assert.Equal(kinds.Length, paths.Select(p => document.At(p).GetType()).Distinct().Count());
-        foreach (var path in paths)
-        {
-            string rendered = document.Reformat(path).Render();
-            var reparsed = Cs.Parse(rendered);
-            Assert.Empty(reparsed.Diagnostics);
-            Assert.Contains("cref=\"M(int)\"", rendered);
-            Assert.Equal(document.Types[0] with { Comments = Values<CsComment>.Empty }, reparsed.Root.Types[0] with { Comments = Values<CsComment>.Empty });
-            var cref = reparsed.Root.Descendants().Select(n => n.Node).OfType<CsCref>().Single();
-            Assert.Equal("int", Assert.Single(cref.Parameters!).Type.Name);
-        }
+        Assert.Equal(kinds.Length, document.Descendants().Select(n => n.Node.GetType()).Where(kinds.Contains).Distinct().Count());
+        string rendered = document.Render();
+        var reparsed = Cs.Parse(rendered);
+        Assert.Empty(reparsed.Diagnostics);
+        Assert.Contains("cref=\"M(int)\"", rendered);
+        Assert.Equal(document.Types[0] with { Comments = Values<CsComment>.Empty }, reparsed.Root.Types[0] with { Comments = Values<CsComment>.Empty });
+        var cref = reparsed.Root.Descendants().Select(n => n.Node).OfType<CsCref>().Single();
+        Assert.Equal("int", Assert.Single(cref.Parameters!).Type.Name);
     }
 
-    // GENE-29 F4: the per-node Reformat is obsolete (every render formats the whole document), so the rich document is
+    // GENE-29 F4: every render formats the whole document, so the rich document is
     // checked once: formatted with its usings in order, it reads back as the parse, and the output is a fixed point.
     [Fact]
     public void Formatting_keeps_the_document_semantics()

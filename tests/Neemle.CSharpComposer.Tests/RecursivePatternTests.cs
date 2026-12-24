@@ -20,7 +20,7 @@ public sealed class RecursivePatternTests
         var parsed = Cs.ParseTree(source);
         Assert.Empty(parsed.Diagnostics);
         FormatCheck.FixedPoint(parsed.Root);
-        var formatted = parsed.Root.Reformat().Render();
+        var formatted = parsed.Root.Render();
         Assert.Empty(Cs.ParseTree(formatted).Diagnostics);
     }
 
@@ -45,7 +45,7 @@ public sealed class RecursivePatternTests
                 "return pair is (first: 1, second: > 2) && values is [1, .. var middle, > 3] && middle.Length == 2;";
             var parsed = Cs.ParseTree(body);
             Assert.Empty(parsed.Diagnostics);
-            await CompilerFixture.Run("class Program { static bool Run() { " + parsed.Root.Reformat().Render() +
+            await CompilerFixture.Run("class Program { static bool Run() { " + parsed.Root.Render() +
                 " } static void Main() { if(!Run()) throw new System.Exception(); } }", "14.0");
         }
     }

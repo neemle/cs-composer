@@ -70,7 +70,7 @@ public sealed class BoundaryTests
             .Method(Cs.TypeParameter("T"),"Make").Public().Generic("T",Cs.Constraint("new()")).Expression(Cs.RawExpression("new T()")).End()
             .Field<int>("Family").Protected().Internal().End()
             .Field<int>("PrivateFamily").Private().Protected().End()
-            .Method<int>("Old").Attribute(Cs.Attribute("System.Obsolete",new AttributeArgument(Cs.String("message"),"message",true))).Expression(Cs.Literal(1)).End()
+            .Method<int>("Old").Attribute(Cs.Attribute("System.Obsolete",new AttributeArgument(Cs.Literal("message"),"message",true))).Expression(Cs.Literal(1)).End()
             .Field(Cs.Tuple(new TupleElement(Cs.Int),new TupleElement(Cs.Bool)),"Pair").End()
             .Field(Cs.Type<Environment.SpecialFolder>(),"Folder").End()
             .Add(Cs.RawMember(""))

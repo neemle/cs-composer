@@ -22,7 +22,7 @@ public sealed class InstructionPrimitiveTests
         Assert.Empty(parsed.Diagnostics);
         FormatCheck.FixedPoint(parsed.Root);
         Assert.All(parsed.Root.Items, item => Assert.IsType<CsInstruction>(item));
-        var formatted = parsed.Root.Reformat().Render();
+        var formatted = parsed.Root.Render();
         Assert.Empty(Cs.ParseTree(formatted).Diagnostics);
     }
 
@@ -49,7 +49,7 @@ public sealed class InstructionPrimitiveTests
             var parsed = Cs.ParseTree(body);
             Assert.Empty(parsed.Diagnostics);
             await CompilerFixture.Run("using System; class Program { static object gate = new object(); static int Run() { " +
-                parsed.Root.Reformat().Render() + " } static void Main() { if(Run()!=10) throw new Exception(); } }", "14.0");
+                parsed.Root.Render() + " } static void Main() { if(Run()!=10) throw new Exception(); } }", "14.0");
         }
     }
 }

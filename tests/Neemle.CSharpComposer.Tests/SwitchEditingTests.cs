@@ -17,7 +17,7 @@ public sealed class SwitchEditingTests
         var label = edited.Descendants().Single(n => n.Node is CsExpression { Kind: ExpressionKind.Literal, Text: "1" });
         var relabeled = edited.Replace(label.Path, (CsExpression)label.Node with { Text = "2" });
         Assert.Equal(Formatted(source.Replace("return 10", "return 20").Replace("case 1", "case 2")), relabeled.Render());
-        Assert.Contains("/* one */", relabeled.Reformat().Render());
+        Assert.Contains("/* one */", relabeled.Render());
     }
 
     [Fact]
@@ -74,8 +74,6 @@ public sealed class SwitchEditingTests
         var result = (CsSwitchSection)reparsed.Root.Descendants().First(n => n.Node is CsSwitchSection).Node;
         Assert.Equal(StatementKind.Local, result.Body.Statements[0].Kind);
         Assert.Equal(3, result.Body.Statements.Count);
-        Assert.Equal(StatementKind.Local, ((CsSwitchSection)Cs.Parse(parsed.Reformat(bodyPath).Render()).Root
-            .Descendants().First(n => n.Node is CsSwitchSection).Node).Body.Statements[0].Kind);
     }
 
     // GENE-29 F4: every render formats; an edit renders like the edited source does.

@@ -53,7 +53,7 @@ public sealed class InterpolatedStringTests
                 "if(regular != \"{x}: 03\\n{{\" || verbatim != \"\\\"3\\\"\" || raw != \"{\\\"n\\\": 3}\\nnext\") { throw new System.Exception(regular+verbatim+raw); }";
             var parsed = Cs.ParseTree(source);
             Assert.Empty(parsed.Diagnostics);
-            await CompilerFixture.Run("class Program { static void Main() { " + parsed.Root.Reformat().Render() + " } }", "14.0");
+            await CompilerFixture.Run("class Program { static void Main() { " + parsed.Root.Render() + " } }", "14.0");
         }
 
         [Theory]

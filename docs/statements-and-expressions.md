@@ -35,20 +35,31 @@ the original Raw node. Ordinary rendering never executes Raw or implicitly conve
 | `default`, `default(T)` | `Cs.DefaultExpression()`, `Cs.DefaultExpression(type)` |
 | `checked(x)` | `Cs.Checked(x)` |
 | `x!` | `Cs.NullForgiving(x)` |
-| `x[i]` | `Cs.Index(x, i)` |
+| `x[i]`, `x[i, j]` | `Cs.Index(x, i)`, `Cs.Index(x, i, j)` |
 | `this` | `Cs.This()` |
 | `c ? a : b` | `Cs.Conditional(c, a, b)` |
 | `ref x` as a value | `Cs.Ref(x)` |
 | `ref x`, `out x` as arguments | `Cs.RefArgument(x)`, `Cs.OutArgument(x)` |
 | a type used as an expression, `T.Member` | `Cs.TypeReference(type)` |
-| `Name<T1, T2>` | `Cs.GenericName("Name", t1, t2)` |
-| `target.Method<T>`, `Type.Method<T>` | `Cs.GenericMember(target, "Method", t)`, `Cs.GenericMember(type, "Method", t)` |
+| `Name<T1, T2>` | `Cs.Id("Name").Generic(t1, t2)` |
+| `target.Method<T>` | `target.Member("Method").Generic(t)` |
 | `(x)` | `Cs.Parenthesized(x)` |
 
 ```csharp
-var create = Cs.GenericMember(Cs.Type("Factory"), "Create", Cs.Int).Call(Cs.OutArgument(Cs.Id("error")));
-var first = Cs.Index(Cs.Cast(Cs.Int.Array(), Cs.Id("value")), Cs.Literal(0)); // ((int[])value)[0]
+// Factory.Create<int>(out error)
+var create = Cs.Id("Factory").Member("Create").Generic(Cs.Int).Call(Cs.OutArgument(Cs.Id("error")));
+// ((int[])value)[0]
+var first = Cs.Index(Cs.Cast(Cs.Int.Array(), Cs.Id("value")), Cs.Literal(0));
 ```
+
+A factory has the name of its `ExpressionKind`, with three exceptions. `Cs.Default()` is the switch label, so the
+expression is `DefaultExpression`, as with `Switch` / `SwitchExpression` and `Throw` / `ThrowExpression`. `Cs.Array`
+is the array type, so the expression is `NewArray`. An `Argument` with a modifier is `RefArgument` or `OutArgument`.
+
+`Generic` puts type arguments on a name or on a member access and nowhere else (`GEN065`). It is a method of the
+expression, like `Member`, `Call` and `Await`, and each of the four is also on `Cs`:
+`Cs.Generic(expression, t)` is `expression.Generic(t)`. With a name as text, `Cs.Generic("List", Cs.Int)` is the
+type `List<int>`.
 
 The renderer adds the parentheses that precedence needs, as in the example above. `Cs.Parenthesized` is for the
 places where it does not and a render without them is refused with `EMIT001`:

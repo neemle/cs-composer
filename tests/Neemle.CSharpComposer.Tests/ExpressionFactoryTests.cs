@@ -149,7 +149,7 @@ public sealed class ExpressionFactoryTests
         Same(Model(ExpressionKind.NullForgiving, X), Cs.NullForgiving(X), "x!");
 
     [Fact]
-    public void Index_takes_the_receiver_and_the_indexes()
+    public void Index_takes_the_expression_and_the_indexes()
     {
         Same(Model(ExpressionKind.Index, X, Y), Cs.Index(X, Y), "x[y]");
         Same(Model(ExpressionKind.Index, X, Y, Cs.Literal(0)), Cs.Index(X, Y, Cs.Literal(0)), "x[y, 0]");
@@ -184,24 +184,52 @@ public sealed class ExpressionFactoryTests
     }
 
     [Fact]
-    public void GenericName_is_a_name_with_type_arguments() =>
+    public void Generic_puts_type_arguments_on_a_name() =>
         Same(Cs.Id("Make") with { TypeArguments = new Values<CsType>(Cs.Int, "Foo") },
-            Cs.GenericName("Make", Cs.Int, "Foo"), "Make<int, Foo>");
+            Cs.Id("Make").Generic(Cs.Int, "Foo"), "Make<int, Foo>");
 
     [Fact]
-    public void GenericMember_is_a_member_with_type_arguments() =>
+    public void Generic_puts_type_arguments_on_a_member() =>
         Same(X.Member("Get") with { TypeArguments = new Values<CsType>(Cs.Int) },
-            Cs.GenericMember(X, "Get", Cs.Int), "x.Get<int>");
+            X.Member("Get").Generic(Cs.Int), "x.Get<int>");
 
     [Fact]
-    public void GenericMember_on_a_type_references_the_type()
+    public void Generic_puts_type_arguments_on_a_member_of_a_type()
     {
-        CsType type = "Factory";
-        var model = (Model(ExpressionKind.TypeReference) with { Type = type }).Member("Create") with
+        var model = (Model(ExpressionKind.TypeReference) with { Type = Cs.Int }).Member("Create") with
         {
-            TypeArguments = new Values<CsType>(Cs.Int)
+            TypeArguments = new Values<CsType>(Cs.String)
         };
-        Same(model, Cs.GenericMember(type, "Create", Cs.Int), "Factory.Create<int>");
+        Same(model, Cs.TypeReference(Cs.Int).Member("Create").Generic(Cs.String), "int.Create<string>");
+    }
+
+    [Fact]
+    public void Generic_on_Cs_is_the_instance_form()
+    {
+        Assert.Equal(X.Member("Get").Generic(Cs.Int), Cs.Generic(X.Member("Get"), Cs.Int));
+        Same(Cs.Id("Make") with { TypeArguments = new Values<CsType>(Cs.Int) }, Cs.Generic(Cs.Id("Make"), Cs.Int), "Make<int>");
+    }
+
+    [Fact]
+    public void Generic_replaces_earlier_type_arguments()
+    {
+        Assert.Equal(Cs.Id("Make").Generic("Foo"), Cs.Id("Make").Generic(Cs.Int).Generic("Foo"));
+        Assert.Equal(Cs.Id("Make"), Cs.Id("Make").Generic(Cs.Int).Generic());
+    }
+
+    [Fact]
+    public void Generic_is_refused_by_validation_on_anything_but_a_name_or_a_member()
+    {
+        var error = Assert.Throws<GenValidationException>(() => Render(Cs.Call(X).Generic(Cs.Int)));
+        var diagnostic = Assert.Single(error.Diagnostics);
+        Assert.Equal(("GEN065", "Generic type arguments require a name reference."), (diagnostic.Code, diagnostic.Message));
+    }
+
+    [Fact]
+    public void String_is_the_string_type()
+    {
+        Assert.Equal(Cs.Type<string>(), Cs.String);
+        Same(Model(ExpressionKind.TypeOf) with { Type = Cs.Type<string>() }, Cs.TypeOf(Cs.String), "typeof(string)");
     }
 
     [Fact]
@@ -235,7 +263,7 @@ public sealed class ExpressionFactoryTests
         NeedsParentheses(e => Cs.Conditional(e, X, Y), Cs.Is(X, Cs.Int.Nullable()), "(x is int?) ? x : y");
         NeedsParentheses(e => Cs.Conditional(e, X, Y), Cs.As(X, Cs.Int.Nullable()), "(x as int?) ? x : y");
         NeedsParentheses(e => Cs.Conditional(X, e, Y), Cs.Lambda(Cs.Literal(1)), "x ? (() => 1) : y");
-        NeedsParentheses(e => Cs.Binary(CsOperator.LessThan, e, Y), Cs.GenericName("F", Cs.Int), "(F<int>) < y");
+        NeedsParentheses(e => Cs.Binary(CsOperator.LessThan, e, Y), Cs.Id("F").Generic(Cs.Int), "(F<int>) < y");
     }
 
     [Fact]
@@ -322,7 +350,7 @@ public sealed class ExpressionFactoryTests
             Cs.Local("object", "native", Cs.Cast("nint", Number(1))),
             Expect(Cs.Is(Cs.Id("native"), "nint")),
             Expect(Cs.Unary(CsOperator.Not, Cs.Is(Cs.Id("native"), "nuint"))),
-            Expect(Cs.GenericMember("IsA", "Check", "IShape").Call(Cs.Id("value"))),
+            Expect(Cs.Id("IsA").Member("Check").Generic("IShape").Call(Cs.Id("value"))),
             ExpectEqual(Cs.Cast("IShape", Cs.Id("value")).Member("Sides").Call(), 4),
             Cs.Var("shape", Cs.As(Cs.Id("value"), "Shape")),
             Expect(Cs.Is(Cs.Id("shape"), Cs.NotPattern(Cs.ConstantPattern(Cs.Literal(null))))),
@@ -330,9 +358,10 @@ public sealed class ExpressionFactoryTests
             Expect(Cs.Binary(CsOperator.Equal, Cs.TypeOf("Shape").Member("Name"), Cs.Literal("Shape"))),
             ExpectEqual(Cs.Cast("Sign", Cs.Parenthesized(Number(-1))).Member("GetHashCode").Call(), -1),
             ExpectEqual(Cs.TypeReference(Cs.Type(typeof(Math))).Member("Abs").Call(Number(-2)), 2),
-            ExpectEqual(Cs.GenericName("Echo", Cs.Int).Call(Number(3)), 3),
-            ExpectEqual(Cs.GenericMember("Tools", "Zero", Cs.Int).Call(), 0),
-            ExpectEqual(Cs.GenericMember(Cs.New("Tools"), "Pass", Cs.Int).Call(Number(8)), 8)
+            ExpectEqual(Cs.Id("Echo").Generic(Cs.Int).Call(Number(3)), 3),
+            ExpectEqual(Cs.Generic(Cs.TypeReference("Tools").Member("Zero"), Cs.Int).Call(), 0),
+            ExpectEqual(Cs.New("Tools").Member("Pass").Generic(Cs.Int).Call(Number(8)), 8),
+            Expect(Cs.Binary(CsOperator.Equal, Cs.Id("Echo").Generic(Cs.String).Call(Cs.Literal("a")), Cs.Literal("a")))
         };
 
         const string Helpers = """

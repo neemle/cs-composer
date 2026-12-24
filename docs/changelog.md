@@ -2,15 +2,22 @@
 
 # Changelog
 
-## 0.7.2
+## 0.8.0
 
-Additions only; rendered output of existing code does not change.
+0.8.0 removes `Reformat` and renames two factories; rendered output does not change. The
+[migration guide](migration.md) has the before and after of every change.
 
-- Short `Cs` factories for expressions that needed record constructors: `New`, `NewArray`, `Cast`, `As`, `Is`,
-  `TypeOf`, `DefaultExpression`, `Checked`, `NullForgiving`, `Index`, `This`, `Conditional`, `Ref`, `RefArgument`,
-  `OutArgument`, `TypeReference`, `GenericName`, `GenericMember` and `Parenthesized`. See
+- **Removed.** `CsNode.Reformat`, `CsDocument.Reformat` and `CsTree.Reformat`, obsolete since 0.7.0. Remove the call.
+- **Renamed.** `Cs.String(value)` is `Cs.Literal(value)`, and `Cs.String` is now the `string` type, beside `Cs.Int`,
+  `Cs.Bool` and `Cs.Void`. `Cs.Arg` is `Cs.AttributeArgument`.
+- **Added.** Short `Cs` factories for expressions that needed record constructors: `New`, `NewArray`, `Cast`, `As`,
+  `Is`, `TypeOf`, `DefaultExpression`, `Checked`, `NullForgiving`, `Index`, `This`, `Conditional`, `Ref`,
+  `RefArgument`, `OutArgument`, `TypeReference` and `Parenthesized`; and `Generic` for type arguments, on an
+  expression (`Cs.Id("Make").Generic(Cs.Int)`) and on `Cs`. See
   [Expression factories](statements-and-expressions.md#expression-factories).
-- `MethodBuilder.ExplicitInterface` builds an explicit interface implementation.
+- **Added.** `MethodBuilder.ExplicitInterface` builds an explicit interface implementation.
+- **Diagnostics.** Validation refuses two text parts in a row in an interpolated string (`GEN092`): they read back as
+  one part. Such a model was already refused at render, with `EMIT001`; now the edit that makes it is refused.
 
 ## 0.7.1
 

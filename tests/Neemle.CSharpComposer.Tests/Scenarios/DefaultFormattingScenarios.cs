@@ -7,7 +7,7 @@ namespace Neemle.CSharpComposer.Tests.Scenarios;
 // GENE-29 F4 (AD 84939297 v2 C1/C3/E): every render goes through the formatter, parsed documents included. A row renders
 // a parsed source untouched or a built document: item order and using runs, comments of top-level statements, the newline
 // a parsed document renders with, preprocessor conditions, the blank lines around a file-scoped namespace and the
-// end-of-file comments, and the obsolete Reformat.
+// end-of-file comments.
 public static class DefaultFormattingScenarios
 {
     static CsExpression Binary(CsOperator op, CsExpression left, CsExpression right) => Cs.Binary(op, left, right);

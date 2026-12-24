@@ -82,7 +82,7 @@ public static class FormatterScenarios
             new CsField(Cs.Type("object"), "I") { Initializer = E(ExpressionKind.Array) with { Type = Cs.Array(Cs.Int), Initializer = E(ExpressionKind.Initializer) with { Comments = new[] { Line("none", CommentPlacement.Container) } } } },
             new CsField(Cs.Type("object"), "J") { Initializer = E(ExpressionKind.New) with { Type = Cs.Type("T"), Initializer = E(ExpressionKind.Initializer, Cs.Id("a")) with { Comments = new[] { Block("lead") } } } }), "class C\n{\n    object F = new int[][] { /* none */ };\n    int[] G = [/* none */];\n    int[] H = [];\n    object I = new int[][]\n    {\n        // none\n    };\n    object J = new T() /* lead */ { a };\n}\n");
         yield return new("gene29.f2.comment.switch-arms", () => Fresh("class C { string M(int n) => n switch { 1 => \"a\", // one\n _ => \"b\" }; }"), "class C\n{\n    string M(int n) => n switch\n    {\n        1 => \"a\", // one\n        _ => \"b\"\n    };\n}\n");
-        yield return new("gene29.f2.comment.parsed-line-container", () => Src("class C { object F = new X { A = 1, // one\n B = 2 }; }").Reformat(), "class C\n{\n    object F = new X()\n    {\n        A = 1, // one\n        B = 2\n    };\n}\n");
+        yield return new("gene29.f2.comment.parsed-line-container", () => Src("class C { object F = new X { A = 1, // one\n B = 2 }; }"), "class C\n{\n    object F = new X()\n    {\n        A = 1, // one\n        B = 2\n    };\n}\n");
         yield return new("gene29.f2.comment.collection-items", () => Fresh("class C { int[] F = [1, // one\n 2]; }"), "class C\n{\n    int[] F =\n    [\n        1, // one\n        2\n    ];\n}\n");
         yield return new("gene29.f2.comment.body-container", () => InClass(new CsMethod(Cs.Void, "M") { Body = Cs.Body(Cs.Return()) with { Comments = new[] { Line("end of body", CommentPlacement.Container) } } }) with { Comments = new[] { Line("end of file", CommentPlacement.Container), Line("license"), Line("tail", CommentPlacement.Trailing) } }, "// license\n\nclass C\n{\n    void M()\n    {\n        return;\n        // end of body\n    }\n} // tail\n\n// end of file\n");
         yield return new("gene29.f2.comment.comment-only", () => new CsDocument { Comments = new[] { Line("only", CommentPlacement.Container) } }, "// only\n");
@@ -121,8 +121,7 @@ public static class FormatterScenarios
         yield return new("gene29.f2.enum.move-last-inline", () => MoveLast("enum E { From, Into }"), "enum E\n{\n    Into,\n    From,\n}\n");
         yield return new("gene29.f2.enum.move-last-comment", () => MoveLast("enum E\n{\n    From,\n    Into // last\n}\n"), "enum E\n{\n    Into, // last\n    From,\n}\n");
         yield return new("gene29.f2.enum.move-last-edited", () => MoveLast("enum E { From, Into }", (d, p) => d.Replace(p, ((CsEnumMember)d.At(p)) with { Value = Cs.Literal(5) })), "enum E\n{\n    Into = 5,\n    From,\n}\n");
-        yield return new("gene29.f2.enum.move-last-reformatted", () => MoveLast("enum E { From, Into }", (d, p) => d.Reformat(p)), "enum E\n{\n    Into,\n    From,\n}\n");
-        yield return new("gene29.f2.enum.move-last-spaced", () => MoveLast("enum E\n{\n    From,\n    Into   // last\n}\n", (d, p) => d.Reformat(p)), "enum E\n{\n    Into, // last\n    From,\n}\n");
+        yield return new("gene29.f2.enum.move-last-spaced", () => MoveLast("enum E\n{\n    From,\n    Into   // last\n}\n"), "enum E\n{\n    Into, // last\n    From,\n}\n");
         yield return new("gene29.f2.enum.move-first", () => { var d = Src("enum E { A, B, C }"); return d.Move(d.Descendants().First(n => n.Node is CsEnumMember { Name: "B" }).Path, d.Descendants().First(n => n.Node is CsTypeDeclaration).Path, 0); }, "enum E\n{\n    B,\n    A,\n    C,\n}\n");
     }
 }

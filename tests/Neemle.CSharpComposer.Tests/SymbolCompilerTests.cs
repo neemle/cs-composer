@@ -83,7 +83,7 @@ public sealed class SymbolCompilerTests
         Assert.Empty(parsedSync.Diagnostics);
         Assert.Empty(parsedAsync.Diagnostics);
         // Keep using directives at compilation-unit start when joining the fixtures.
-        string source = Document("Demo", sync, asyncBody) + Document("ParsedDemo", parsedSync.Root.Reformat(), parsedAsync.Root.Reformat()).Replace("using System;", "");
+        string source = Document("Demo", sync, asyncBody) + Document("ParsedDemo", parsedSync.Root, parsedAsync.Root).Replace("using System;", "");
         const string harness = "public sealed class Probe : System.IDisposable, System.IAsyncDisposable { " +
             "public static int Disposed; public static int AsyncDisposed; public int Capacity {get;} " +
             "public Probe(int capacity) { Capacity=capacity; } public void Dispose() { Disposed += Capacity; } " +

@@ -60,7 +60,7 @@ public sealed class LoopEditingTests
         var body = @for.Path.Child(@for.Node.Children.Count - 1);
         var withStatement = withIterator.Insert(body, 0, Cs.If(Cs.Id("skip"), Cs.Body(Cs.Continue())));
         Assert.Contains("continue;", withStatement.Render());
-        Assert.Empty(Cs.Parse(withStatement.Reformat().Render()).Diagnostics);
+        Assert.Empty(Cs.Parse(withStatement.Render()).Diagnostics);
 
         var expressions = Cs.Parse("class C { void M() { for(Reset(), Set(); ready; Tick()) {} } }").Root;
         var init = expressions.Descendants().Single(n => n.Node is CsForInitializer);

@@ -59,7 +59,7 @@ public sealed class LoopCompilerTests
         var parsed = Cs.Parse(canonical, new() { LanguageVersion = version });
         Assert.Empty(parsed.Diagnostics);
         var location = parsed.Root.Descendants().Single(n => n.Node is CsTypeDeclaration);
-        string reformatted = parsed.Root.Replace(location.Path, (CsTypeDeclaration)location.Node with { Name = "ParsedLoops" }).Reformat().Render();
+        string reformatted = parsed.Root.Replace(location.Path, (CsTypeDeclaration)location.Node with { Name = "ParsedLoops" }).Render();
         string harness = "class Program { static void Check(bool ok) { if (!ok) throw new System.Exception(\"Loop semantics\"); } static void Main() { ";
         foreach (string name in new[] { "Loops", "ParsedLoops" })
         {

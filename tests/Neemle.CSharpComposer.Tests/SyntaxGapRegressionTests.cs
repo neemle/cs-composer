@@ -58,7 +58,7 @@ public sealed class SyntaxGapRegressionTests
         var parsed = Cs.Parse(source);
         Assert.Empty(parsed.Diagnostics);
         Assert.DoesNotContain(parsed.Root.Descendants(), n => n.Node is CsExpression { Kind: ExpressionKind.Await });
-        Assert.Contains("@await + 1", parsed.Root.Reformat().Render());
+        Assert.Contains("@await + 1", parsed.Root.Render());
     }
 
     [Fact]
@@ -74,8 +74,8 @@ public sealed class SyntaxGapRegressionTests
     public async Task Concurrent_rendering_is_deterministic_and_keeps_scoped_trivia_handles_private()
     {
         var document = Cs.Parse("class C { int M() => (\n#if true\n1\n#else\ninvalid \" text\n#endif\n); }").Root;
-        string expected = document.Reformat().Render();
-        var rendered = await Task.WhenAll(Enumerable.Range(0, 24).Select(_ => Task.Run(() => document.Reformat().Render())));
+        string expected = document.Render();
+        var rendered = await Task.WhenAll(Enumerable.Range(0, 24).Select(_ => Task.Run(() => document.Render())));
         Assert.All(rendered, text => { Assert.Equal(expected, text); Assert.DoesNotContain('\u0001', text); Assert.DoesNotContain('\u0002', text); });
     }
 
@@ -92,7 +92,7 @@ public sealed class SyntaxGapRegressionTests
         };
         var changed = document.Replace(owner.Path, replacement);
         Assert.Empty(changed.Validate());
-        string source = changed.Reformat().Render();
+        string source = changed.Render();
         Assert.Empty(Cs.Parse(source).Diagnostics);
         Assert.Empty(Cs.Parse(source).Root.Validate());
     }
@@ -106,11 +106,11 @@ public sealed class SyntaxGapRegressionTests
     {
         var parsed = Cs.Parse(source);
         Assert.Empty(parsed.Diagnostics);
-        string formatted = parsed.Root.Reformat().Render();
+        string formatted = parsed.Root.Render();
         Assert.Equal(1, formatted.Split("// marker", StringSplitOptions.None).Length - 1);
         var reparsed = Cs.Parse(formatted);
         Assert.Empty(reparsed.Diagnostics);
-        Assert.Equal(formatted, reparsed.Root.Reformat().Render());
+        Assert.Equal(formatted, reparsed.Root.Render());
     }
 
     [Fact]
@@ -146,12 +146,12 @@ public sealed class SyntaxGapRegressionTests
             Assert.Empty(parsed.Root.Validate());
             AssertTyped(parsed.Root);
             FormatCheck.FixedPoint(parsed.Root);
-            string formatted = parsed.Root.Reformat().Render();
+            string formatted = parsed.Root.Render();
             var reparsed = Cs.Parse(formatted, new() { LanguageVersion = CsLanguageVersion.CSharp14 });
             Assert.Empty(reparsed.Diagnostics);
             Assert.Empty(reparsed.Root.Validate());
             AssertTyped(reparsed.Root);
-            Assert.Equal(formatted, reparsed.Root.Reformat().Render());
+            Assert.Equal(formatted, reparsed.Root.Render());
             await CompilerFixture.Run(formatted + "\nclass Program { static void Main() {} }", "14.0");
         }
 
@@ -200,7 +200,7 @@ public sealed class SyntaxGapRegressionTests
             var parsed = Cs.ParseTree(source, CsLanguageVersion.CSharp14);
             Assert.Empty(parsed.Diagnostics);
             FormatCheck.FixedPoint(parsed.Root);
-            string formatted = parsed.Root.Reformat().Render();
+            string formatted = parsed.Root.Render();
             Assert.Contains("#if true", formatted);
             Assert.Contains("/* arguments */", formatted);
             Assert.Empty(Cs.ParseTree(formatted, CsLanguageVersion.CSharp14).Diagnostics);

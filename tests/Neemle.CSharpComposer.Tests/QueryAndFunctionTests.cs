@@ -24,7 +24,7 @@ public sealed class QueryAndFunctionTests
         var parsed = Cs.ParseTree(source);
         Assert.Empty(parsed.Diagnostics);
         FormatCheck.FixedPoint(parsed.Root);
-        var formatted = parsed.Root.Reformat().Render();
+        var formatted = parsed.Root.Render();
         Assert.Empty(Cs.ParseTree(formatted).Diagnostics);
         Assert.DoesNotContain(parsed.Root.Descendants(), n => n.Node is CsRaw || n.Node is CsExpression { Kind: ExpressionKind.Raw });
     }
@@ -46,7 +46,7 @@ public sealed class QueryAndFunctionTests
                 "Func<int, int> old = delegate(int x) { return x + 1; }; var optional = (int x = 1) => x + 2; return q.Sum() + old(2) + optional();";
             var parsed = Cs.ParseTree(source);
             Assert.Empty(parsed.Diagnostics);
-            await CompilerFixture.Run("using System; using System.Linq; class Program { static int Run() { " + parsed.Root.Reformat().Render() +
+            await CompilerFixture.Run("using System; using System.Linq; class Program { static int Run() { " + parsed.Root.Render() +
                 " } static void Main() { if(Run()!=20) throw new Exception(Run().ToString()); } }", "14.0");
         }
     }

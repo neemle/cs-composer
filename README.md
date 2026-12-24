@@ -67,8 +67,9 @@ Full user documentation is in [docs](https://github.com/neemle/cs-composer/tree/
 - [Comments and formatting](https://github.com/neemle/cs-composer/blob/main/docs/comments-and-formatting.md)
 - [Limits and untrusted input](https://github.com/neemle/cs-composer/blob/main/docs/limits-and-untrusted-input.md)
 - [Known limitations](https://github.com/neemle/cs-composer/blob/main/docs/known-limitations.md)
-- [Changelog](https://github.com/neemle/cs-composer/blob/main/docs/changelog.md): 0.7.0 is a breaking release, so
-  read it before upgrading.
+- [Changelog](https://github.com/neemle/cs-composer/blob/main/docs/changelog.md): 0.7.0 and 0.8.0 are breaking
+  releases, so read it before upgrading.
+- [Migration guide](https://github.com/neemle/cs-composer/blob/main/docs/migration.md): the code to change for 0.8.0.
 
 ## Contributing
 

@@ -14,7 +14,7 @@ public sealed class VarPatternDesignationTests
         var parsed = Cs.ParseTree(source);
         Assert.Empty(parsed.Diagnostics);
         FormatCheck.FixedPoint(parsed.Root);
-        Assert.Empty(Cs.ParseTree(parsed.Root.Reformat().Render()).Diagnostics);
+        Assert.Empty(Cs.ParseTree(parsed.Root.Render()).Diagnostics);
         Assert.Contains(parsed.Root.Descendants(), n => n.Node is CsPattern { Designation: not null });
     }
 
@@ -28,7 +28,7 @@ public sealed class VarPatternDesignationTests
             const string body = "var pair=(1,2); if(pair is var (first,second)) { return first+second; } return 0;";
             var parsed = Cs.ParseTree(body, CsLanguageVersion.CSharp8);
             Assert.Empty(parsed.Diagnostics);
-            await CompilerFixture.Run("class Program { static int Run() { " + parsed.Root.Reformat().Render() +
+            await CompilerFixture.Run("class Program { static int Run() { " + parsed.Root.Render() +
                 " } static void Main() { if(Run()!=3) throw new System.Exception(); } }", "8.0");
         }
     }

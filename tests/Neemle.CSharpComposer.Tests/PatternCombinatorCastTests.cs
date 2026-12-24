@@ -327,7 +327,7 @@ public sealed class PatternCombinatorCastTests
             Assert.Empty(parsed.Diagnostics);
             FormatCheck.FixedPoint(parsed.Root);
             string program = "using System;\nusing System.Collections.Generic;\n" + Declarations + RowsClass("RowsOrig", rows) +
-                parsed.Root.Reformat().Render() + "\n" + Harness;
+                parsed.Root.Render() + "\n" + Harness;
             string output = await CompilerFixture.Output(program, "14.0");
             var results = output.Split('\n').Select(l => l.Trim()).Where(l => l.StartsWith("@@", StringComparison.Ordinal))
                 .Select(l => l[2..].Split('|', 4)).ToLookup(p => p[0], p => (Key: p[1] + "|" + p[2], Value: p[3]));

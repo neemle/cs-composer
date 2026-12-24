@@ -57,9 +57,8 @@ public sealed class DocumentApiContractTests
     [Fact]
     public void Opaque_builder_nodes_report_format001_at_the_origin_start()
     {
-        // GENE-29 F4: every render formats, so every opaque node is reported, with or without the obsolete Reformat.
+        // GENE-29 F4: every render formats, so every opaque node is reported.
         var document = Cs.Document().Class("C").Add(Cs.RawMember("int x = 1;")).End().Build();
-        Assert.Equal(document.EmissionDiagnostics, document.Reformat().EmissionDiagnostics);
         var diagnostic = Assert.Single(document.EmissionDiagnostics);
         Assert.Equal(("FORMAT001", DiagnosticSeverity.Warning, 0, 0, 1, 1), (diagnostic.Code, diagnostic.Severity, diagnostic.Offset, diagnostic.Length, diagnostic.Line, diagnostic.Column));
     }

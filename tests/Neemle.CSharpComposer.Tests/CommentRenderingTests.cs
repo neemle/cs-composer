@@ -10,7 +10,7 @@ public sealed class CommentRenderingTests
         const string source = "// document\n\nclass C\n{\n    // container\n\n    void A()\n    {\n        // body\n\n        // statement\n        Run(); // trailing\n    }\n}\n\n// EOF\n";
         var parsed = Cs.Parse(source);
         Assert.Empty(parsed.Diagnostics);
-        var formatted = parsed.Root.Reformat().Render();
+        var formatted = parsed.Root.Render();
         foreach (string marker in new[] { "// document", "// container", "// body", "// statement", "// trailing", "// EOF" })
             Assert.Equal(1, formatted.Split(marker, StringSplitOptions.None).Length - 1);
         Assert.True(formatted.IndexOf("// document", StringComparison.Ordinal) < formatted.IndexOf("class C", StringComparison.Ordinal));
@@ -35,17 +35,14 @@ public sealed class CommentRenderingTests
         const string literal = "@\"a\r\nb\"";
         var method = new CsMethod(Cs.Type<string>(), "M") { Body = Cs.RawBody("return " + literal + ";") };
         var document = Cs.Document().Class("C").Add(method).Add(Cs.RawMember("string Value = " + literal + ";")).End().Build();
-        string output = document.Reformat().Render();
+        string output = document.Render();
         Assert.Equal(2, output.Split(literal, StringSplitOptions.None).Length - 1);
     }
 
     [Fact]
-    public void Formatting_diagnostics_are_limited_to_the_selected_subtree()
+    public void A_typed_document_has_no_formatting_diagnostics()
     {
         var document = Cs.Parse("class C { int A() { return 1; } int B() { for(;;){} } }").Root;
-        var a = document.Descendants().Single(x => x.Node is CsMethod { Name: "A" });
-        Assert.Empty(document.Reformat(a.Path).EmissionDiagnostics);
-        var b = document.Descendants().Single(x => x.Node is CsMethod { Name: "B" });
-        Assert.All(document.Reformat(b.Path).EmissionDiagnostics, diagnostic => Assert.Equal("FORMAT001", diagnostic.Code));
+        Assert.Empty(document.EmissionDiagnostics);
     }
 }

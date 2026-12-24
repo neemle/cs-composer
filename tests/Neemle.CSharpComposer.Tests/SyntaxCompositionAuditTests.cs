@@ -46,11 +46,11 @@ public sealed class SyntaxCompositionAuditTests
             Assert.Empty(parsed.Diagnostics);
             Assert.Empty(parsed.Root.Validate());
             FormatCheck.FixedPoint(parsed.Root);
-            string formatted = parsed.Root.Reformat().Render();
+            string formatted = parsed.Root.Render();
             var reparsed = Cs.Parse(formatted, new() { LanguageVersion = CsLanguageVersion.CSharp14 });
             Assert.Empty(reparsed.Diagnostics);
             Assert.Empty(reparsed.Root.Validate());
-            Assert.Equal(formatted, reparsed.Root.Reformat().Render());
+            Assert.Equal(formatted, reparsed.Root.Render());
             var detached = (CsDocument)parsed.Root.Detach();
             Assert.Empty(detached.Validate());
             Assert.Equal(formatted, detached.Render());
@@ -85,8 +85,8 @@ public sealed class SyntaxCompositionAuditTests
             var parsed = Cs.Parse(source, new() { LanguageVersion = CsLanguageVersion.CSharp14 });
             Assert.Empty(parsed.Diagnostics);
             Assert.Empty(parsed.Root.Validate());
-            string formatted = parsed.Root.Reformat().Render();
-            Assert.Equal(formatted, Cs.Parse(formatted, new() { LanguageVersion = CsLanguageVersion.CSharp14 }).Root.Reformat().Render());
+            string formatted = parsed.Root.Render();
+            Assert.Equal(formatted, Cs.Parse(formatted, new() { LanguageVersion = CsLanguageVersion.CSharp14 }).Root.Render());
             await CompilerFixture.Run(formatted, "14.0");
         }
 
@@ -97,7 +97,7 @@ public sealed class SyntaxCompositionAuditTests
             var parsed = Cs.Parse(source);
             Assert.Empty(parsed.Diagnostics);
             Assert.Empty(parsed.Root.Validate());
-            await CompilerFixture.Run(parsed.Root.Reformat().Render(), "14.0");
+            await CompilerFixture.Run(parsed.Root.Render(), "14.0");
         }
     }
 }

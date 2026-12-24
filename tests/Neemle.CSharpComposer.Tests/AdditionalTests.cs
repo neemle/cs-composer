@@ -28,7 +28,7 @@ public sealed class AdditionalTests
             .Method(Cs.Int,"Echo").Public().Parameter<int>("i").Expression(Cs.Id("i")).End()
             .Field<int>("Hidden").Public().New().End()
             .Event("System.Action","Changed").Initialize(Cs.RawExpression("delegate { }")).End()
-            .Method(Cs.Void,"Native").Static().Extern().Attribute(Cs.Attribute("System.Runtime.InteropServices.DllImport",Cs.Arg(Cs.String("example")))).End()
+            .Method(Cs.Void,"Native").Static().Extern().Attribute(Cs.Attribute("System.Runtime.InteropServices.DllImport",Cs.AttributeArgument(Cs.Literal("example")))).End()
             .End();
         CsDocument document=b; Assert.Equal(document.Render(),b.Render());
         Assert.Equal(6,document.FindType("Outer")!.Types.Count());
