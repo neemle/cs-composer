@@ -27,9 +27,10 @@ the original Raw node. Ordinary rendering never executes Raw or implicitly conve
 |---|---|
 | `new T(a, b)` | `Cs.New(type, a, b)` |
 | `new T[n]`, `new T[n, m]` | `Cs.NewArray(elementType, n)`, `Cs.NewArray(elementType, n, m)` |
+| `new T[] { a, b }` | `Cs.NewArray(elementType) with { Initializer = ... }` |
 | `(T)x` | `Cs.Cast(type, x)` |
 | `x as T` | `Cs.As(x, type)` |
-| `x is pattern` | `Cs.Is(x, pattern)` |
+| `x is pattern`, `x is T` | `Cs.Is(x, pattern)`, `Cs.Is(x, type)` |
 | `typeof(T)` | `Cs.TypeOf(type)` |
 | `default`, `default(T)` | `Cs.DefaultExpression()`, `Cs.DefaultExpression(type)` |
 | `checked(x)` | `Cs.Checked(x)` |
@@ -50,11 +51,19 @@ var first = Cs.Index(Cs.Cast(Cs.Int.Array(), Cs.Id("value")), Cs.Literal(0)); //
 ```
 
 The renderer adds the parentheses that precedence needs, as in the example above. `Cs.Parenthesized` is for the
-places where it does not and a render without them is refused with `EMIT001`: indexing a new array,
-`(new int[3])[0]`, and casting a negative literal to a named type, `(Color)(-1)`.
+places where it does not and a render without them is refused with `EMIT001`:
 
-`Cs.Is(x, Cs.TypePattern(type))` writes a test against a keyword or generic type. A named type with no designation
-reads as a constant name, so write `x is Foo` as `Cs.Is(x, Cs.ConstantPattern(Cs.TypeReference(type)))`.
+- indexing a new array: `(new int[3])[0]`;
+- casting a negative number literal to a named type, `global::` types included: `(Color)(-1)`, `(Scale)(-1.5D)`;
+- a test against a nullable type as the condition of `?:`: `(x is int?) ? a : b`;
+- a lambda as the first branch of `?:`: `c ? (() => 1) : other`.
+
+It also renders `(x as int?) ? a : b` and a generic name before `<`, `(F<int>) < y`, but neither compiles as C#.
+
+`Cs.Ref` is a value, not an argument: `Cs.Call(f, Cs.Ref(x))` is refused with `EMIT001`; use `Cs.RefArgument(x)`.
+
+`Cs.Is(x, type)` writes a named type, such as `Foo` or `global::System.Uri`, as a constant pattern, which is how
+`x is Foo` reads. Keyword, generic, array and nullable types are written as a type test.
 
 A method that implements an interface member explicitly takes `ExplicitInterface` on its builder and no access
 modifier:

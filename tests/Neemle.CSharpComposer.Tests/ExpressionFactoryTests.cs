@@ -36,6 +36,10 @@ public sealed class ExpressionFactoryTests
     }
 
     [Fact]
+    public void New_refuses_a_null_type() =>
+        Assert.Equal("type", Assert.Throws<ArgumentNullException>(() => Cs.New(null!)).ParamName);
+
+    [Fact]
     public void NewArray_takes_one_length_per_dimension()
     {
         Same(Model(ExpressionKind.Array, X) with { Type = Cs.Int }, Cs.NewArray(Cs.Int, X), "new int[x]");
@@ -44,10 +48,19 @@ public sealed class ExpressionFactoryTests
     }
 
     [Fact]
-    public void NewArray_without_a_length_is_refused_by_validation()
+    public void NewArray_without_a_length_takes_an_initializer()
+    {
+        var initializer = Model(ExpressionKind.Initializer, X, Y);
+        Same(Model(ExpressionKind.Array) with { Type = Cs.Int, Initializer = initializer },
+            Cs.NewArray(Cs.Int) with { Initializer = initializer }, "new int[] { x, y }");
+    }
+
+    [Fact]
+    public void NewArray_without_a_length_or_an_initializer_is_refused_by_validation()
     {
         var error = Assert.Throws<GenValidationException>(() => Render(Cs.NewArray(Cs.Int)));
-        Assert.Contains(error.Diagnostics, d => d.Code == "GEN092");
+        var diagnostic = Assert.Single(error.Diagnostics);
+        Assert.Equal(("GEN092", "An array needs sizes or an initializer."), (diagnostic.Code, diagnostic.Message));
     }
 
     [Fact]
@@ -63,11 +76,57 @@ public sealed class ExpressionFactoryTests
     {
         var pattern = Cs.DeclarationPattern("Foo", "foo");
         Same(Model(ExpressionKind.Is, X) with { Pattern = pattern }, Cs.Is(X, pattern), "x is Foo foo");
-        Assert.Equal("return x is int;", Render(Cs.Is(X, Cs.TypePattern(Cs.Int))));
-        // A named type with no designation reads back as a constant pattern, so it is written as one.
-        var uri = Cs.ConstantPattern(Cs.TypeReference(Cs.Type<Uri>()));
-        Assert.Equal("return x is global::System.Uri;", Render(Cs.Is(X, uri)));
     }
+
+    public static TheoryData<CsType, string> NamedTypes => new()
+    {
+        { "Foo", "Foo" },
+        { "A.B.Foo", "A.B.Foo" },
+        { "global::Foo", "global::Foo" },
+        { Cs.Type<Uri>(), "global::System.Uri" },
+        { Cs.TypeParameter("T"), "T" },
+        { Cs.Type(typeof(Environment.SpecialFolder)), "global::System.Environment.SpecialFolder" }
+    };
+
+    [Theory]
+    [MemberData(nameof(NamedTypes))]
+    public void Is_writes_a_named_type_as_a_constant_pattern(CsType type, string name)
+    {
+        var pattern = Cs.ConstantPattern(Cs.TypeReference(type));
+        Same(Model(ExpressionKind.Is, X) with { Pattern = pattern }, Cs.Is(X, type), "x is " + name);
+    }
+
+    // `Outer.Inner<int>`: a nested type with type arguments of its own.
+    static CsType NestedGeneric => new("Inner")
+    {
+        Form = TypeForm.Nested,
+        Element = "Outer",
+        Arguments = new Values<CsType>(Cs.Int)
+    };
+
+    public static TheoryData<CsType, string> OtherTypes => new()
+    {
+        { NestedGeneric, "Outer.Inner<int>" },
+        { Cs.Int, "int" },
+        { Cs.Type<string>(), "string" },
+        { "object", "object" },
+        { "nint", "nint" },
+        { "nuint", "nuint" },
+        { Cs.Generic("List", Cs.Int), "List<int>" },
+        { Cs.Type(typeof(List<int>.Enumerator)), "global::System.Collections.Generic.List<int>.Enumerator" },
+        { Cs.Array("Foo"), "Foo[]" },
+        { Cs.Nullable("Foo"), "Foo?" },
+        { Cs.Int.Nullable(), "int?" }
+    };
+
+    [Theory]
+    [MemberData(nameof(OtherTypes))]
+    public void Is_writes_a_keyword_or_constructed_type_as_a_type(CsType type, string name) =>
+        Same(Model(ExpressionKind.Is, X) with { Type = type }, Cs.Is(X, type), "x is " + name);
+
+    [Fact]
+    public void Is_refuses_a_null_type() =>
+        Assert.Equal("type", Assert.Throws<ArgumentNullException>(() => Cs.Is(X, (CsType)null!)).ParamName);
 
     [Fact]
     public void TypeOf_names_a_type() =>
@@ -155,16 +214,35 @@ public sealed class ExpressionFactoryTests
         Assert.Equal("return (x ? y : x)[0];", Render(Cs.Index(Cs.Conditional(X, Y, X), Cs.Literal(0))));
     }
 
+    static void Refused(CsExpression expression) => Assert.Equal("EMIT001",
+        Assert.Single(Assert.Throws<GenValidationException>(() => Render(expression)).Diagnostics).Code);
+
+    static void NeedsParentheses(Func<CsExpression, CsExpression> around, CsExpression operand, string text)
+    {
+        Refused(around(operand));
+        Assert.Equal("return " + text + ";", Render(around(Cs.Parenthesized(operand))));
+    }
+
     [Fact]
     public void Parenthesized_covers_what_precedence_does_not()
     {
         var array = Cs.NewArray(Cs.Int, Cs.Literal(3));
-        var negative = Cs.Literal(-1);
-        Assert.Throws<GenValidationException>(() => Render(Cs.Index(array, Cs.Literal(0))));
-        Assert.Throws<GenValidationException>(() => Render(Cs.Cast("Sign", negative)));
         Same(Model(ExpressionKind.Parenthesized, array), Cs.Parenthesized(array), "(new int[3])");
-        Assert.Equal("return (new int[3])[0];", Render(Cs.Index(Cs.Parenthesized(array), Cs.Literal(0))));
-        Assert.Equal("return (Sign)(-1);", Render(Cs.Cast("Sign", Cs.Parenthesized(negative))));
+        NeedsParentheses(e => Cs.Index(e, Cs.Literal(0)), array, "(new int[3])[0]");
+        NeedsParentheses(e => Cs.Cast("Sign", e), Cs.Literal(-1), "(Sign)(-1)");
+        NeedsParentheses(e => Cs.Cast("Sign", e), Cs.Literal(-1.5), "(Sign)(-1.5D)");
+        NeedsParentheses(e => Cs.Cast(Cs.Type<DayOfWeek>(), e), Cs.Literal(-1), "(global::System.DayOfWeek)(-1)");
+        NeedsParentheses(e => Cs.Conditional(e, X, Y), Cs.Is(X, Cs.Int.Nullable()), "(x is int?) ? x : y");
+        NeedsParentheses(e => Cs.Conditional(e, X, Y), Cs.As(X, Cs.Int.Nullable()), "(x as int?) ? x : y");
+        NeedsParentheses(e => Cs.Conditional(X, e, Y), Cs.Lambda(Cs.Literal(1)), "x ? (() => 1) : y");
+        NeedsParentheses(e => Cs.Binary(CsOperator.LessThan, e, Y), Cs.GenericName("F", Cs.Int), "(F<int>) < y");
+    }
+
+    [Fact]
+    public void Ref_is_not_an_argument_form()
+    {
+        Refused(Cs.Call(Y, Cs.Ref(X)));
+        Assert.Equal("return y(ref x);", Render(Cs.Call(Y, Cs.RefArgument(X))));
     }
 
     [Fact]
@@ -191,6 +269,13 @@ public sealed class ExpressionFactoryTests
     {
         static CsExpression Number(int value) => Cs.Literal(value);
 
+        static CsType Inner => new("Inner")
+        {
+            Form = TypeForm.Nested,
+            Element = "Outer",
+            Arguments = new Values<CsType>(Cs.Int)
+        };
+
         static CsStatement Expect(CsExpression condition) => Cs.If(
             Cs.Unary(CsOperator.Not, condition),
             Cs.Body(Cs.Throw(Cs.New(Cs.Type<InvalidOperationException>()))));
@@ -215,7 +300,12 @@ public sealed class ExpressionFactoryTests
             Cs.Statement(Cs.Call(Cs.Id("Give"), Cs.OutArgument(Cs.Id("given")))),
             ExpectEqual(Cs.Checked(Cs.Binary(CsOperator.Add, Cs.Id("given"), Cs.DefaultExpression(Cs.Int))), 7),
             Cs.Local(Cs.Int, "zero", Cs.DefaultExpression()),
-            ExpectEqual(Cs.Conditional(Expression(), Cs.Id("zero"), Number(1)), 0)
+            ExpectEqual(Cs.Conditional(Expression(), Cs.Id("zero"), Number(1)), 0),
+            Cs.Var("listed", Cs.NewArray(Cs.Int) with
+            {
+                Initializer = new(ExpressionKind.Initializer, "", new[] { Number(9) })
+            }),
+            ExpectEqual(Cs.Index(Cs.Id("listed"), Number(0)), 9)
         };
 
         static CsExpression Expression() => Cs.Binary(CsOperator.Equal, Cs.Id("zero"), Number(0));
@@ -223,7 +313,16 @@ public sealed class ExpressionFactoryTests
         static CsStatement[] Types() => new[]
         {
             Cs.Local("object", "value", Cs.New("Shape")),
-            Expect(Cs.Is(Cs.Id("value"), Cs.ConstantPattern(Cs.TypeReference("IShape")))),
+            Expect(Cs.Is(Cs.Id("value"), "IShape")),
+            Expect(Cs.Is(Cs.Id("value"), Cs.Type<object>())),
+            Expect(Cs.Unary(CsOperator.Not, Cs.Is(Cs.Id("value"), Cs.Type(typeof(Environment.SpecialFolder))))),
+            Expect(Cs.Unary(CsOperator.Not, Cs.Is(Cs.Id("value"), Cs.Type(typeof(List<int>.Enumerator))))),
+            Expect(Cs.Unary(CsOperator.Not, Cs.Is(Cs.Id("value"), Cs.Generic("System.Collections.Generic.List", Cs.Int)))),
+            Expect(Cs.Unary(CsOperator.Not, Cs.Is(Cs.Id("value"), Inner))),
+            Cs.Local("object", "native", Cs.Cast("nint", Number(1))),
+            Expect(Cs.Is(Cs.Id("native"), "nint")),
+            Expect(Cs.Unary(CsOperator.Not, Cs.Is(Cs.Id("native"), "nuint"))),
+            Expect(Cs.GenericMember("IsA", "Check", "IShape").Call(Cs.Id("value"))),
             ExpectEqual(Cs.Cast("IShape", Cs.Id("value")).Member("Sides").Call(), 4),
             Cs.Var("shape", Cs.As(Cs.Id("value"), "Shape")),
             Expect(Cs.Is(Cs.Id("shape"), Cs.NotPattern(Cs.ConstantPattern(Cs.Literal(null))))),
@@ -240,6 +339,7 @@ public sealed class ExpressionFactoryTests
 
             interface IShape { int Sides(); }
             enum Sign { Minus = -1 }
+            class Outer { public class Inner<T> { } }
             class Tools
             {
                 public static T Zero<T>() where T : struct => default;
@@ -261,6 +361,10 @@ public sealed class ExpressionFactoryTests
                 .Class("Shape").Base("IShape")
                     .Method<int>("Sides").ExplicitInterface("IShape").Expression(Number(4)).End()
                     .Method("Shape", "Self").Public().Expression(Cs.This()).End()
+                    .End()
+                .Class("IsA").Static()
+                    .Method(Cs.Bool, "Check").Public().Static().Generic("T").Parameter(Cs.Type<object>(), "value")
+                        .Expression(Cs.Is(Cs.Id("value"), Cs.TypeParameter("T"))).End()
                     .End()
                 .Class("Program").Partial()
                     .Method(Cs.Void, "Run").Static().Body(Values().Concat(Types()).ToArray()).End()

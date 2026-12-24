@@ -4,12 +4,16 @@ namespace Neemle.CSharpComposer;
 
 public static partial class Cs
 {
-    public static CsExpression New(CsType type, params CsExpression[] arguments) =>
-        new(ExpressionKind.New, "", arguments) { Type = type };
+    // A null type is refused: the model reads it as a target-typed `new()`.
+    public static CsExpression New(CsType type, params CsExpression[] arguments)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        return new(ExpressionKind.New, "", arguments) { Type = type };
+    }
 
-    // One length per dimension; the array's rank is the number of lengths.
+    // One length per dimension. With no lengths the array has one dimension and takes its size from an initializer.
     public static CsExpression NewArray(CsType elementType, params CsExpression[] lengths) =>
-        new(ExpressionKind.Array, "", lengths) { Type = elementType, ArrayRank = lengths.Length };
+        new(ExpressionKind.Array, "", lengths) { Type = elementType, ArrayRank = Math.Max(1, lengths.Length) };
 
     public static CsExpression Cast(CsType type, CsExpression value) =>
         new(ExpressionKind.Cast, "", new[] { value }) { Type = type };
@@ -19,6 +23,23 @@ public static partial class Cs
 
     public static CsExpression Is(CsExpression value, CsPattern pattern) =>
         new(ExpressionKind.Is, "", new[] { value }) { Pattern = pattern };
+
+    // `x is T`. A named type is written as a constant pattern, which is how `x is Foo` reads; any other type as a type.
+    public static CsExpression Is(CsExpression value, CsType type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        return ReadsAsName(type)
+            ? Is(value, ConstantPattern(TypeReference(type)))
+            : new(ExpressionKind.Is, "", new[] { value }) { Type = type };
+    }
+
+    static bool ReadsAsName(CsType type) => type.Form switch
+    {
+        TypeForm.Parameter => true,
+        TypeForm.Named => type.Name is not ("nint" or "nuint") && !PrimitiveNames.Values.Contains(type.Name),
+        TypeForm.Nested => type.Arguments.Count == 0 && ReadsAsName(type.Element!),
+        _ => false
+    };
 
     public static CsExpression TypeOf(CsType type) =>
         new(ExpressionKind.TypeOf, "", Values<CsExpression>.Empty) { Type = type };
